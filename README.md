@@ -18,7 +18,7 @@ Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LA
 
 * `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
 * `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `grids.md`, `summary.md` and `type_taste.md` beside it cover search, the exercise, the taste summary and taste by furniture type
+* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `pairing.md`, `grids.md`, `summary.md` and `type_taste.md` beside it cover search, the exercise, the taste summary and taste by furniture type
 * `docs/video_script.md`, `docs/demo_notes.md`: the walkthrough
 * `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
 
@@ -38,3 +38,7 @@ python -X utf8 pipeline/build_traits.py
 ```
 
 Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0.
+
+## Hosting
+
+`python deploy/package.py` collects what the running shop needs into `deploy/out` (about 230 MB), ready to build as a container. The server uses about 0.9 GB of memory. The shop answers after about 10 seconds; search needs about 45 seconds after a cold start.

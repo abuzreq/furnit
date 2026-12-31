@@ -138,3 +138,16 @@ Added by whoever builds each part: what, alternatives, why.
 | One shared taste stays, by the rule set in advance | A like counts 60% for other types (`SHARED = 0.6`, built and switched off) | +8.4 points when taste differs by type, but -1.03 for one material taste, where the limit was -1. **Open: Ahmed may accept the trade.** See [type_taste.md](../eval/type_taste.md) |
 | Taste features stay as in E3 | Also give every type the same spread | Less type is left in them, but recommendations got worse |
 | Correction to E3: subtracting the type's average leaves much of the type in. 84% of nearest neighbours are still the same type | | Found when Ahmed asked how types are handled |
+
+**Pairing and hosting, fifth round**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Ahmed: keep one general taste. The type part stays built and switched off | Switch it on | Settles the open question in the fourth round |
+| Ahmed: search from a chosen piece, on the piece page ("Find pieces to go with it") | Only Explore; upload the piece's photo by hand | Designers furnish rooms, not single pieces |
+| The chosen piece leads the results; words narrow them. Phrases such as "that go with this couch" are ignored | Search the phrase as text | The piece already says it |
+| Next to a chosen piece, the closest look comes first. "You may like first" is one tap away | Likes first, as elsewhere | The request is about the piece, not the person |
+| Looks are compared with the furniture type's average removed | Raw photos; taste features | All about equal. See [pairing.md](../eval/pairing.md) |
+| Hosting package holds only what the shop needs (`deploy/package.py`): no visitor data, secrets, notes or tests | Push the repository | Keeps the source and data private |
+| Models are fetched when the container is built, at fixed versions | Fetch at start | Faster start; no change behind our back |
+| Likes on the hosted copy are cleared when it restarts | A database service | Enough for a demo, and nothing personal is kept |

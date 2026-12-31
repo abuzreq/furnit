@@ -47,3 +47,9 @@ Checkpoint 2 approved on 2026-12-30: the simpler shop, now called Furnit. Liking
 ## Exercise format, 2026-12-30
 
 Three adaptive grids, tap only. Pairs were rejected because either-or questions feel like a quiz. The cost: the taste model gets no direct comparisons from the exercise, so do not sell "pairwise" as the main idea in the video.
+
+## Later findings, 2026-12-30
+
+* Picking the most informative pieces lost to the simple mix. See [eval/grids.md](eval/grids.md).
+* Taste per furniture type narrowly failed its rule; Ahmed kept one general taste. See [eval/type_taste.md](eval/type_taste.md).
+* Pairing finds pieces of the same maker's range 86% of the time against 7% by chance. See [eval/pairing.md](eval/pairing.md).

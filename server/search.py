@@ -62,10 +62,11 @@ def _load_text(torch):
     """Search still works without these two, with less precision."""
     global _text
     try:
+        from huggingface_hub import snapshot_download
         from sentence_transformers import CrossEncoder, SentenceTransformer
 
-        sentence = SentenceTransformer(S.SENTENCE_MODEL, device="cpu")
-        reader = CrossEncoder(S.RERANK_MODEL, device="cpu", max_length=112)
+        sentence = SentenceTransformer(snapshot_download(S.SENTENCE_MODEL, local_files_only=True), device="cpu")
+        reader = CrossEncoder(snapshot_download(S.RERANK_MODEL, local_files_only=True), device="cpu", max_length=112)
         # 8-bit weights: about twice as fast on a processor
         reader.model = torch.quantization.quantize_dynamic(reader.model, {torch.nn.Linear}, dtype=torch.qint8)
         reader.predict([("warm up", "warm up")], show_progress_bar=False)
