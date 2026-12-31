@@ -32,9 +32,9 @@ def _dotenv(name):
 LAB_KEY = _dotenv("LAB_KEY")
 
 # Kernel and fit (frozen during use)
-LINEAR_WEIGHT = 0.3
+LINEAR_WEIGHT = 0.1
 MATERN_WEIGHT = 1.0
-LENGTH_SCALE_FACTOR = 0.6      # times median_distance
+LENGTH_SCALE_FACTOR = 0.45     # times median_distance; both chosen on the tuning half
 PRIOR_MEAN = -0.3
 NOISE = 0.5
 MAX_RATED = 150
