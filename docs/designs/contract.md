@@ -1,0 +1,81 @@
+# Build contract
+
+The single reference for the data pipeline, the server and the shop. Change it here first, then in code. Why things are this way: [design_draft.md](design_draft.md) and [decisions.md](decisions.md).
+
+## Rules for every part
+
+* Never write embeddings, scores, slot types ("surprise") or settings into an API response.
+* Never use style names (modern, rustic, industrial and so on) in the interface or API.
+* Missing values are `null`. The shop shows "Not listed".
+* Nothing under `data/` is committed. No secrets in the repository.
+* ABO is credited: "Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0".
+
+## Data files (made by `pipeline/`, read by `server/`)
+
+Row order is the same in every file. `N` is the number of pieces.
+
+| File | Contents |
+|---|---|
+| `data/catalogue.json` | List of N objects: `id` (ABO item id), `name` (English, tidied, at most about 60 characters), `brand` (spellings merged), `type`, `material`, `colour` (as listed, tidied), `material_group`, `colour_group`, `width_cm`, `depth_cm`, `height_cm` (numbers or null), `style_label` (evaluation only, never served), `variant_group` (same id for near-copies) |
+| `data/emb.npy` | float32, N x 768, normalised. Marqo Ecommerce B, for search and similarity |
+| `data/feat.npy` | float32, N x 48, normalised. Taste features: `emb` minus its type's average, PCA, normalise |
+| `data/feat_meta.npz` | `type_means`, `pca_components`, `median_distance`, `look_group` (N ints, about 40 k-means groups on `feat`) |
+| `data/phrases.npz` | `phrases` (about 50 look words, no style names) and `emb` (their text embeddings, normalised) |
+| `data/first_grid.json` | 8 piece ids of varied looks, at most 3 of one type |
+| `data/img/{id}_400.webp`, `data/img/{id}_900.webp` | Longest side 400 and 900 px |
+
+`type` is one of: `chairs`, `sofas`, `tables`, `storage` (shelves, cabinets, dressers), `beds`, `desks`, `stools` (stools, ottomans, benches), `other`.
+`colour_group`: `white`, `cream`, `grey`, `black`, `brown`, `wood`, `blue`, `green`, `red`, `pink`, `yellow`, `orange`, `purple`, `metal`, `multi`, or null.
+`material_group`: `wood`, `leather`, `fabric`, `velvet`, `metal`, `glass`, `rattan`, `stone`, `plastic`, or null.
+
+## API (FastAPI on port 8000, all under `/api`)
+
+The visitor is identified by an HTTP-only cookie `fid`, set on the first request.
+
+```ts
+type Card = { id: string; name: string; brand: string | null; type: string; width_cm: number | null;
+              img: string; img_large: string; reaction: 1 | 0 | -1; saved: boolean }
+type Detail = Card & { material: string | null; colour: string | null; depth_cm: number | null; height_cm: number | null }
+type Counts = { liked: number; saved: number }
+```
+
+| Method and path | Request | Response |
+|---|---|---|
+| GET `/api/meta` | | `{ types: {id,label,count}[], filters: {materials: string[], colours: string[], brands: {name,count}[], width: {min,max}}, counts: Counts }` |
+| GET `/api/feed` | `type?, material?, colour?, brand?, width_max?, feed?` | `{ feed: string, items: Card[] (12), has_more: boolean }`. Pass `feed` back for the next page. Every page uses the newest likes and never repeats a piece within one feed |
+| GET `/api/pieces/{id}` | | `{ piece: Detail, similar: Card[] (4) }` |
+| POST `/api/react` | `{ id, value: 1 \| 0 \| -1 }` | `{ counts }` |
+| POST `/api/undo` | | `{ undone: boolean, counts }`. Removes the latest like, dislike, group correction or finished grid |
+| POST `/api/exercise` | `{ session?: string, tapped?: string[] }`. An empty body starts | `{ session, step: 1 \| 2 \| 3, items: Card[] (8), done: false }` or `{ done: true, counts }` |
+| POST `/api/search` | multipart: `text?`, `photo?` | `{ items: Card[] (24) }`. Errors: 400 with `{ message }` |
+| GET `/api/explore/{id}` | `per=3`, `seen=id,id` | `{ center: Card, directions: { key: "similar" \| "brand" \| "likes" \| "unseen", label: string, items: Card[] }[] }`. Directions with nothing to show are left out |
+| GET `/api/liked` | | `{ groups: { id, name, items: Card[], state: 1 \| 0 \| -1 }[], others: Card[], disliked: Card[], can_undo: boolean }` |
+| POST `/api/groups` | `{ item_ids: string[], value: 1 \| -1 }` | `{ counts }` |
+| GET `/api/saved` | | `{ items: Detail[] }` |
+| PUT, DELETE `/api/saved/{id}` | | `{ counts }` |
+| POST `/api/reset` | | `{ counts }`. Deletes this visitor's actions and saves |
+| GET `/api/lab` | header `X-Lab-Key` | `{ answers: number, gp: Card[] (12), average: Card[] (12) }`. 404 without the right key |
+| GET `/img/{id}_{400,900}.webp` | | The photo, with long caching |
+
+Explore labels: "Looks similar", "More from {brand}", "Based on your likes", "Not seen yet".
+
+## Taste model
+
+* Evidence is a list of `(winner, loser, weight)`, where either side may be the neutral piece with score 0. Likelihood: probit. Fit: Laplace.
+* Kernel on `feat`: `0.3 * (x . y) + 1.0 * Matern52(distance / l)`, with `l = 0.6 * median_distance`. Prior mean -0.3. Noise 0.5.
+* Weights: like, dislike, tap 1.0. Untapped pieces share 0.5 per grid. Taps in one grid total at most 3. Group correction 2.0, placed at the group's normalised average.
+* Use the latest 150 rated pieces. All settings live in one file.
+* Shop page of 12: 10 best guesses, spread so that no type fills more than 4 places in "All" and near-copies never share a page. 2 surprises: from the better half of plausible appeal (best guess plus uncertainty), as far as possible from every liked piece. Before any like: pieces drawn in turn from different look groups.
+* Exercise grids 2 and 3: 5 Thompson draws, 3 new looks. No taps so far: 8 new looks.
+* Averaged rival: normalised liked average minus 0.5 times the disliked average, on `feat`.
+* Saves are never read by the model.
+
+## Storage (SQLite, `data/furnit.db`)
+
+* `actions(id, visitor, at, kind, payload, undone)`: kinds `react`, `grid`, `group`. The profile is always computed from this list.
+* `saves(visitor, piece, at)`
+* `impressions(visitor, feed, piece, place, slot, at)`: `slot` is `best`, `surprise` or `varied`.
+
+## Shop routes
+
+`/` Shop, `/search`, `/piece/:id`, `/explore/:id?`, `/start`, `/liked`, `/saved`, `/present?ids=`, `/lab`.

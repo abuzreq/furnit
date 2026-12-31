@@ -1,10 +1,10 @@
 # Furnit: a furniture shop that learns one designer's taste
 
 * **Author:** Ahmed Abuzuraiq
-* **Status:** Draft
+* **Status:** Approved by delegation
 * **Date:** 2026-12-30
 
-Section status: Overview, Goals and Journeys were approved by the author on 2026-12-30. The Technical Plan is in progress. The other sections are not written yet.
+Section status: Overview, Goals and Journeys were approved section by section by the author. The rest was completed by Claude on the author's instruction of 2026-12-30 to make all remaining decisions. EGM's design review has not been run.
 
 ---
 
@@ -60,7 +60,6 @@ There is also a practical limit. A new visitor has no history, and will give per
 
 ## Open Questions
 
-* **What does a click in Explore teach?** People also click from curiosity, so it is weak evidence at best. *Technical Plan.*
 * **Which host?** Checkpoint 3. The live search model needs more memory than first planned.
 
 ## Critical User Journeys
@@ -114,8 +113,6 @@ There is also a practical limit. A new visitor has no history, and will give per
 * **Then** both rank the same catalogue from the same answers, side by side. The panel is labelled as an illustration, and points to the evaluation for evidence.
 
 ## Technical Plan
-
-*In progress. "Settled" lists what the author has already decided. Each open choice is put to the author in turn, and the rest of the plan is written from the answers.*
 
 ### Settled
 
@@ -199,7 +196,7 @@ It turns photos and words into comparable lists of 768 numbers (embeddings). Tas
 
 * It was trained to match products to titles, so it may group pieces by what they *are* more than how they *look*. Subtracting each furniture type's average, already part of the plan, reduces this but may not remove it.
 * Its quality figures come from its makers, and its training data may include Amazon products like ours.
-* There is no contest between models, but **one check stays.** After the catalogue is embedded, the data milestone tests whether a piece's nearest neighbours of a *different* furniture type share its seller style label more often than chance. It uses half of the labelled pieces, and the other half is kept for the evaluation. If the model does not beat chance, the build stops and the author decides what to do. CLIP ViT-B/32 is already on the laptop as a fallback.
+* There is no contest between models, but **one check stays.** After the catalogue is embedded, the data milestone tests whether a piece's nearest neighbours of a *different* furniture type share its seller style label more often than chance. It uses half of the labelled pieces, and the other half is kept for the evaluation. It now runs after the first full version works, and no longer stops the build (R3 in the decision log). CLIP ViT-B/32 is already on the laptop as a fallback.
 
 ### How Explore works
 
@@ -214,38 +211,49 @@ One piece sits in the middle. Around it are up to three smaller pieces in each o
 
 Picking a piece moves it to the middle. Back returns to the previous piece and shows the same surrounding pieces as before. The thumbs and the save icon work as they do everywhere else.
 
-### Open choices, in the order they will be decided
+### Remaining decisions
 
-1. ~~Exercise format~~: decided.
-2. ~~Image and text model~~: decided.
-3. **What a click in Explore teaches** (below).
-4. How surprises are mixed into the Shop.
-5. How Liked groups pieces, and what "more like this" does.
-6. Host.
+The author delegated the remaining choices on 2026-12-30. All of them, with alternatives and the cost of changing each, are in [decisions.md](decisions.md). In short:
 
-### Choice 3: what a click in Explore teaches
+* **Explore clicks teach nothing** (P3). Only the thumbs, the exercise and group corrections do.
+* **Shop pages hold 12 pieces.** Ten are the taste model's best guesses, spread across furniture types and looks. Two are quiet surprises: pieces the model thinks could plausibly appeal, chosen from looks far from everything liked (P4, P5). The server records which are which.
+* **Liked** groups by look, names groups with look words, and offers "More like this" and "Less like this" (P6 to P9).
+* **Hosting** is still open and needs the author (S5).
 
-The question is what the taste model learns when a visitor picks one of the smaller pieces. The thumbs always teach it, in every option. Opening a piece from the Shop teaches nothing, in every option.
+### Interfaces
 
-**Option A. Nothing**
+The exact endpoints, data files and shared shapes are in [contract.md](contract.md). It is the single reference for everyone building a part.
 
-* **How it works:** picking a piece only moves it to the middle. Taste changes only through the thumbs and the exercise.
-* **For:** simple to explain and test. Everything Furnit has learned is something the visitor did on purpose, and the likes among it are visible on Liked. Curious wandering is safe.
-* **Against:** Explore may be where visitors spend the most time, and that effort is wasted. A visitor who never uses the thumbs teaches nothing.
-* **Fails when:** visitors expect Explore to adapt as they wander, and it does not.
+## Alternatives Considered
 
-**Option B. A faint yes**
+See [decisions.md](decisions.md). The main ones rejected by the author: one grid then six pairs, two grids then a screen of pairs, CLIP ViT-B/32, a test between two models, taste maps and heatmaps, client profiles, and non-furniture pieces.
 
-* **How it works:** each picked piece counts as a small fraction of a like, with a cap per visit.
-* **For:** learns from visitors who rarely use the thumbs. Uses the same yes-or-no evidence as the rest.
-* **Against:** people also open pieces because they look odd. A long wander in the wrong direction shifts their taste, and nothing on screen says why.
-* **Fails when:** curiosity and liking point in different directions, which "Not seen yet" invites.
+## Non-Functional Requirements
 
-**Option C. A faint preference**
+* **Privacy of visitors:** an anonymous random id in an HTTP-only cookie. Uploaded photos stay in memory for one search and are never written to disk or logged.
+* **Privacy of the engine:** no embeddings, scores, slot types or settings in any response. FastAPI's documentation pages are off. No source maps in the built front end.
+* **Uploads:** JPEG, PNG or WebP, up to 8 MB. Anything else gets a plain message.
+* **Speed:** the targets in Goal 11.
+* **Credit:** ABO is credited in the footer and in the video, as CC BY 4.0 requires.
 
-* **How it works:** the picked piece is recorded as slightly preferred over the other pieces shown in the same direction. It says nothing about liking any of them.
-* **For:** gives the pairwise model the direct comparisons it lost when pairs left the exercise, without asking a question.
-* **Against:** pieces nearer the middle are drawn larger, so they may be picked more often for that reason alone. Positions would have to be shuffled, and even then the signal is weak. The most work to build and to explain.
-* **Fails when:** the visitor picks a piece to see where it leads, not because they prefer it.
+## Evaluation
 
-**Status:** awaiting the author's decision.
+Runs after the slice works. Simulated shoppers are defined from seller style labels, on pieces with a usable label. Some have one taste, some have two. Each simulated session is recorded once and given to every model. Settings are tuned on one half of the shoppers and pieces, and results come from the other half.
+
+**Measure:** of the top 24 recommendations, how many match the shopper, and how many match their *less-served* taste. Also reported: results after 8, 16, 32 and 64 answers, variety, how often surprises match, and speed.
+
+**The rule, written before any result is seen:** for shoppers with two tastes, the Gaussian process **wins** if its less-served-taste share is at least 3 percentage points above the averaged vector's and the 95% interval of the difference stays above zero. It **loses** if the reverse holds. Anything else is a **tie**. All three are reported the same way.
+
+## Detailed Implementation Plan
+
+| Part | Folder | Contents |
+|---|---|---|
+| Data | `pipeline/` | Fetch ABO listings and photos, keep furniture, remove repeats, tidy brands, colours and materials, embed, build the files in `contract.md` |
+| Engine and server | `server/` | Taste model, averaged rival, choosing what to show, search, Explore, Liked groups, storage, API |
+| Shop | `web/` | The approved screens |
+| Evaluation | `evaluation/`, `docs/eval/` | Simulated shoppers, charts. After the slice |
+| Packaging | `Dockerfile`, `.env.example` | After the slice, before any deployment |
+
+---
+
+*Drafted with EGM*

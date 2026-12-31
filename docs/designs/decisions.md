@@ -1,0 +1,57 @@
+# Decision log
+
+On 2026-12-30 the author asked for all remaining decisions to be made end to end, with a record that can be revised later. **Who:** "Ahmed" chose it; "Claude" chose it on that instruction. **Cost to change** assumes the first full version is built.
+
+## Product
+
+| # | Decision | Who | Alternatives | Why | Cost to change |
+|---|---|---|---|---|---|
+| P1 | Likes and dislikes teach; saves do not | Ahmed | Saves count as a like, or as a weak like | A saved piece may be for a client | Small: one rule in the action list |
+| P2 | Exercise is three adaptive grids, tap only | Ahmed | One grid then six pairs; two grids then a screen of pairs | Feels like shopping, not a quiz | Medium: pairs need a screen. The engine already accepts comparisons |
+| P3 | A pick in Explore teaches nothing | Claude | A faint yes; a faint preference over its neighbours | Everything learned stays deliberate, visible and undoable. Curiosity is not taste | Small: write one more kind of action |
+| P4 | 2 of every 12 Shop pieces are quiet surprises, never labelled | Claude | A dial; a "Familiar / A mix / More new" switch; a separate shelf; none | Ahmed dropped the labels and doubted the switch. A fixed share keeps surprise measurable | Small: one number |
+| P5 | Surprises begin only after the first like | Claude | From the first visit | Before any like, everything is already varied | Small |
+| P6 | Liked groups pieces by look: at most four groups, at least two pieces each, the rest under "Also liked" | Claude | One flat list; groups by furniture type; groups chosen by hand | Shows more than one taste without a map | Small |
+| P7 | Group names come from a fixed list of look words ("pale wood", "dark metal", "rounded"), never style names | Claude | Style names; no names; a language model | Keeps the promise not to use style labels. No extra service | Small: edit the list |
+| P8 | "More like this" and "Less like this" add one strong yes or no at the middle of the group | Claude | Change every piece's weight; sliders | One clear entry that undo can remove | Small |
+| P9 | Disliked pieces fade, leave recommendations, and appear in a short "Disliked" strip on Liked, where they can be restored | Claude | No way back; a separate page | A mistaken tap must be recoverable | Small |
+| P10 | One saved list, up to three compared, client page on the designer's own screen | Claude | Several named lists; a link for clients | A link needs access control, and several lists drift towards client projects | Medium |
+| P11 | Search ranks by match only, not by taste | Claude | Blend in taste | A search should do what was asked. Easier to trust and to test | Small |
+| P12 | One anonymous profile per browser, with "Start again" | Claude | Accounts; one shared profile | Two visitors must not train each other's shop | Medium |
+
+## Engine
+
+| # | Decision | Who | Alternatives | Why | Cost to change |
+|---|---|---|---|---|---|
+| E1 | Gaussian process over image embeddings, linear plus Matérn-5/2, in NumPy | Ahmed | Averaged vector; linear only; nearest liked piece; BoTorch | Can hold more than one taste and knows what it is unsure of | Medium |
+| E2 | Marqo Ecommerce B for images and words | Ahmed | CLIP ViT-B/32; test both; SigLIP 2; MobileCLIP | Trained on shopping data | Medium: redo the embeddings (under an hour on this laptop) |
+| E3 | Taste features: subtract the furniture type's average, PCA to 48 numbers, then normalise | Claude | Raw embeddings; no PCA; 24 or 96 numbers | Stops "chair or sofa" from dominating | Small: rerun one script |
+| E4 | Starting settings: linear 0.3, Matérn 1.0, length scale 0.6 of the median distance, neutral start of -0.3. Frozen during use | Claude | Tune per visitor; median length scale | Ten answers cannot support tuning. The median blurs tastes together | Small: one settings file |
+| E5 | Evidence weights: like, dislike or tap 1. Untapped pieces share 0.5 per grid. One grid's taps total at most 3. Group correction 2 | Claude | Equal weights; ignore untapped pieces | Stops one careless grid from drowning later likes | Small: same file |
+| E6 | Thompson sampling for five places in grids 2 and 3; three places for new looks | Claude | EUBO (needs pairs); most uncertain; best guess only | The method Ahmed proposed that still fits a tap-only grid | Small |
+| E7 | Only the latest 150 rated pieces are used | Claude | All of them; fade by age | Keeps long sessions fast. Measured: 99 ms at 90 answers, 405 ms at 224 | Small |
+| E8 | The rival is one averaged vector: liked average minus half the disliked average, on the same features and answers | Claude | Add "nearest liked piece" and linear-only as rivals | One rival for the demo. The evaluation also runs the other two | Small |
+
+## Stack and data
+
+| # | Decision | Who | Alternatives | Why | Cost to change |
+|---|---|---|---|---|---|
+| S1 | React, TypeScript, Vite, FastAPI, NumPy files, SQLite, one container | Ahmed | Next.js; Postgres with pgvector; a vector database | Smallest set that works at 4,700 pieces | Large |
+| S2 | Plain CSS with shared variables; React Router; no component library | Claude | Tailwind; a component library | The approved design is small and custom | Medium |
+| S3 | Data from the official ABO bucket: listings, small photos for embedding, originals resized to 400 and 900 px, then deleted | Claude | Hugging Face copy; 256 px only; all originals (118 GB) | The primary source, and sharp enough for designers | Small |
+| S4 | Embeddings computed on the laptop's processor | Claude | Rented graphics card | Free. This laptop's PyTorch has no graphics support | Small |
+| S5 | **Hosting: undecided, needs Ahmed.** Proposed for the first share: a Cloudflare quick tunnel from the laptop, with the video as the main thing sent | Claude (proposal) | Fly.io (paid, 2 GB machine likely); Render (paid) | Free, and no code leaves the laptop. The laptop must stay on | Small |
+| S6 | Hidden comparison page at `/lab`, opened with a key from `.env` | Claude | A key combination; a separate app | Visitors cannot find it by accident | Small |
+
+## Process
+
+| # | Decision | Who | Alternatives | Why |
+|---|---|---|---|---|
+| R1 | Checkpoint 3 is delegated: the design counts as approved | Ahmed | Section-by-section approval | Speed |
+| R2 | Opus 5.6 settles the major decisions; Sonnet writes the code and decides details | Ahmed | One model throughout | Speed |
+| R3 | No verification until the whole slice works. The "does the model see style" check moves after it and no longer stops the build | Ahmed | Check each part | Speed. **Risk:** a weak model is found late |
+| R4 | EGM's design review is skipped for now | Claude | Run it before building | Follows from R3. It can still be run on the design later |
+
+## Details decided while building
+
+Added by whoever builds each part: what, alternatives, why.
