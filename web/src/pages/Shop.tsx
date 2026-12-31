@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { Empty, Failed } from '../components/Empty';
@@ -67,7 +67,6 @@ function Feed({ query }: { query: string }) {
   const { ingest, tasteVersion } = useStore();
   const [view, setView] = useState<FeedView>(() => (action === 'POP' && feedCache.get(location.key)) || { items: [], feed: null, hasMore: true });
   const [error, setError] = useState<ApiError | null>(null);
-  const [near, setNear] = useState(false);
   const busy = useRef(false);
   const alive = useRef(true);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -117,17 +116,14 @@ function Feed({ query }: { query: string }) {
     };
   }, [more]);
 
-  useLayoutEffect(() => {
+  // A fresh observer per page: it reports where the end is now, not where it was before the page grew.
+  useEffect(() => {
     const el = sentinel.current;
-    if (!el) return;
-    const watch = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '0px 0px 200px 0px' });
+    if (!el || error || !view.items.length || !view.hasMore) return;
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && more(), { rootMargin: '0px 0px 200px 0px' });
     watch.observe(el);
     return () => watch.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (near && !error && view.items.length) more();
-  }, [near, error, view, more]);
+  }, [view, error, more]);
 
   const empty = !view.items.length && !view.hasMore;
   return (

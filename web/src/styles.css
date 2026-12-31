@@ -119,6 +119,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 .callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: var(--tile); border-radius: 4px; padding: 22px 24px; margin: 16px 0; }
 .callout h2 { font-size: 20px; }
+/* Without this the browser keeps the end of the list in place as it grows, so it loads for ever. */
+.sentinel, footer { overflow-anchor: none; }
 .sentinel { min-height: 24px; text-align: center; }
 
 /* Search */
