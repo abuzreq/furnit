@@ -2,6 +2,8 @@
 
 Research notes for Checkpoint 1, 2026-12-30. Dataset findings are in [datasets.md](datasets.md).
 
+**Updated the same day:** Ahmed specified the model, a 3 to 5 hour build and a furniture-only catalogue. Where this file and [pairwise_gp.md](pairwise_gp.md) differ, including on the stack, the newer file applies.
+
 **How far to trust each claim:** [R] read in the paper's text. [S] taken from a search summary or slides, so check it before quoting it in the video. [J] my own reasoning, not evidence.
 
 ## Recommendation
