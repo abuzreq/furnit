@@ -12,7 +12,7 @@ Section status: Overview, Goals and Journeys were approved section by section by
 
 Furnit is a demo furniture shop for one professional designer. It looks and works like an ordinary online catalogue: browse, search, open a piece, save it, compare it. While the designer shops, it learns their taste from what they like and dislike, and changes what it shows next. It never asks them to name a style.
 
-It is built for a job application to Scour, a furniture search engine for designers, and is to be shared on 2026-12-31 with a walkthrough video of 5 to 10 minutes. The catalogue is about 4,700 furniture pieces from Amazon Berkeley Objects (ABO), a public dataset.
+It is to be shared on 2026-12-31 with a walkthrough video of 5 to 10 minutes. The catalogue is about 4,700 furniture pieces from Amazon Berkeley Objects (ABO), a public dataset.
 
 Two actions look alike but do different jobs:
 

@@ -1,6 +1,36 @@
 # Furnit
 
-A small furniture shop that learns one designer's taste from what they pick, never from style labels.
+A furniture shop that learns your taste from what you pick, without asking you to name a style.
+
+**[Try the demo](https://abuzreq--furnit.modal.run/start)**
+
+![Explore: one leather chair in the middle, with pieces around it that look similar, share its brand, fit your likes, or show something not seen yet](docs/images/explore.webp)
+
+You tap what you like, and the shop rearranges itself around your taste. You can see what it has learned and correct it, search in plain words or with a photo, or explore outwards from a single piece.
+
+## How it learns
+
+* **Taste** is a Gaussian process over image embeddings, so it can hold several tastes at once and knows where it is unsure.
+* **Fewer dimensions.** A few dozen picks can't teach a model much about 768 numbers per photo. The average of each furniture type is subtracted, so that style counts for more than "chair or sofa", and the rest is compressed to 48 numbers with PCA.
+* **Search** combines photo, word and meaning matches, then checks each result against its listing. No language model writes anything.
+* **Surprises.** Two of every twelve pieces come from looks you haven't liked yet.
+
+## Decisions and tests
+
+The plan was reviewed with Google's Elephant-Goldfish Model, where AI reviewers with no memory of the project look for weak points. They doubted the Gaussian process would beat a simple average of the likes, so that became the main test.
+
+* [Main test](docs/eval/results.md): a tie on the measure chosen in advance, with more good suggestions overall
+* [Search](docs/eval/search.md), [choosing what to show first](docs/eval/grids.md), [taste by furniture type](docs/eval/type_taste.md), [pairing](docs/eval/pairing.md) and [describing a taste](docs/eval/summary.md)
+* [Every decision](docs/designs/decisions.md), its alternatives, and the cost of changing it
+
+All of this uses simulated shoppers and written requests. It hasn't been tested with real designers yet.
+
+## Find your way
+
+* `pipeline/` prepares the data, `server/` holds the shop's engine, `web/` the site, and `evaluation/` and `tests/` the checks
+* [Design](docs/designs/design_draft.md), [interfaces between the parts](docs/designs/contract.md) and [notes along the way](docs/demo_notes.md)
+
+Built with Python, FastAPI, PyTorch, NumPy, SQLite, React and TypeScript, and with Claude Code.
 
 ## Run it
 
@@ -13,14 +43,6 @@ python -m uvicorn server.app:app --port 8000
 ```
 
 Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LAB_KEY` in `.env` (see `.env.example`).
-
-## Find your way
-
-* `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
-* `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `pairing.md`, `grids.md`, `summary.md` and `type_taste.md` beside it cover search, the exercise, the taste summary and taste by furniture type
-* `docs/demo_notes.md`: findings and notes along the way
-* `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
 
 ## Rebuild the data
 

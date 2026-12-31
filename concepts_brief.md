@@ -9,7 +9,7 @@
 
 ## Overview
 
-The demo learns one designer's personal furniture taste from what they pick, without asking them to name a style or fill in a questionnaire. It is part of a job application to Scour, a furniture search engine for designers, and is to be shared on 2026-12-31.
+The demo learns one designer's personal furniture taste from what they pick, without asking them to name a style or fill in a questionnaire. It is to be shared as a working demo on 2026-12-31.
 
 A visitor taps pieces in two or three grids of 8, answers 6 to 8 follow-up pairs, then browses a feed that keeps learning. A dial controls how many surprise pieces appear, and a profile view shows what was learned. The catalogue is 4,728 furniture pieces from Amazon Berkeley Objects (ABO).
 

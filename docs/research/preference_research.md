@@ -108,22 +108,22 @@ Older browsing signals fade. Exercise answers and explicit corrections fade more
 
 All three use Python with FastAPI for the engine, because the model code is Python and must stay on the server. Embeddings and the 2D map are computed once, offline, on the laptop's RTX 3060 (6 GB). Profile updates run on CPU.
 
-| | 1. One database (recommended) | 2. Closest to Scour's scale | 3. Smallest |
+| | 1. One database (recommended) | 2. Closest to a very large catalogue | 3. Smallest |
 |---|---|---|---|
 | Front end | React, TypeScript, Vite | Next.js, TypeScript | React, TypeScript, Vite |
 | Vectors | Postgres with pgvector | Qdrant | NumPy array in memory |
 | Profiles and logs | Same Postgres | Separate Postgres | SQLite |
 | Moving parts | 2 | 4 | 1 |
-| For | One store for products, vectors, profiles and logs. Scour names pgvector | Clear path to millions of items | Fastest to build and cheapest to host |
+| For | One store for products, vectors, profiles and logs. | Clear path to millions of items | Fastest to build and cheapest to host |
 | Against | Needs Docker locally | Two databases and a second server for 5,749 items | Says nothing about production |
 
-With 5,749 pieces, the engine can score the whole catalogue in memory under any of the three. The database is there for storage, filtering and a credible growth path, **not** for speed, and the video should say that plainly. At Scour's scale, each taste cluster would fetch candidates through the vector index and the Gaussian process would rank only those.
+With 5,749 pieces, the engine can score the whole catalogue in memory under any of the three. The database is there for storage, filtering and a credible growth path, **not** for speed, and the video should say that plainly. With millions of pieces, each taste cluster would fetch candidates through the vector index and the Gaussian process would rank only those.
 
 ## Rejected, in one line each
 
 * **Swiping as the main exercise:** one bit per action, and it feels like a dating app rather than a design tool.
 * **One taste vector as the main model:** averages conflicting tastes into something nobody chose. Kept as the baseline.
-* **Style labels as the profile:** Scour asked for visual learning, and even trained classifiers disagree with style labels about half the time on Bonn.
+* **Style labels as the profile:** the aim is to learn from looks, and even trained classifiers disagree with style labels about half the time on Bonn.
 * **Deep recommendation models:** they need many users' histories. This demo starts with none.
 * **Dwell time as training data:** cannot separate interest from confusion or a phone call.
 * **Qdrant or Pinecone now:** an extra service with no benefit at this size.
