@@ -18,7 +18,7 @@ Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LA
 
 * `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
 * `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `grids.md` and `summary.md` beside it cover search, the exercise and the taste summary
+* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `grids.md`, `summary.md` and `type_taste.md` beside it cover search, the exercise, the taste summary and taste by furniture type
 * `docs/video_script.md`, `docs/demo_notes.md`: the walkthrough
 * `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
 

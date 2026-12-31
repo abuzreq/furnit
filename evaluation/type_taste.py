@@ -108,7 +108,7 @@ def main(half):
         return
     features, shared, length = json.loads((OUT / "type_taste_choice.json").read_text(encoding="utf-8"))
     ways = {"today": TODAY, "candidate": (features, shared, length),
-            "cleaner features only": ("align", 1.0, length), "type part only": ("today", shared if shared < 1 else 0.6, length)}
+            "cleaner features only": ("align", 1.0, length), "type part and cleaner features": ("align", shared, length)}
     data = run("test", 300, 902, list(ways.values()), STEPS)
     out = {"shoppers": 300, "ways": ways}
     f = lambda t: "%.1f [%.1f, %.1f]" % tuple(100 * v for v in t)

@@ -130,3 +130,11 @@ Added by whoever builds each part: what, alternatives, why.
 | Ahmed: the Liked page opens with a short description of the taste learned | Group names only | Says what the pieces have in common |
 | The description uses fixed sentences and eight pairs of plain opposites | A language model, local or paid | Cannot invent a trait, costs nothing, and can be tested. A language model would read more naturally |
 | Firm wording needs strong evidence; otherwise "lean towards ... so far" | One wording for all | Random likes earned confident claims in the first version. See [summary.md](../eval/summary.md) |
+
+**Taste by furniture type, fourth round**
+
+| What | Alternatives | Why |
+|---|---|---|
+| One shared taste stays, by the rule set in advance | A like counts 60% for other types (`SHARED = 0.6`, built and switched off) | +8.4 points when taste differs by type, but -1.03 for one material taste, where the limit was -1. **Open: Ahmed may accept the trade.** See [type_taste.md](../eval/type_taste.md) |
+| Taste features stay as in E3 | Also give every type the same spread | Less type is left in them, but recommendations got worse |
+| Correction to E3: subtracting the type's average leaves much of the type in. 84% of nearest neighbours are still the same type | | Found when Ahmed asked how types are handled |

@@ -326,3 +326,14 @@ def test_summary_follows_taste(c):
     other = " ".join(k.get("/api/liked").json()["summary"]["sentences"])
     assert "cool" in other and "warm-toned" not in other
     for w in ("model", "score", "style", "average", "%"): assert w not in (text + other).lower()
+
+
+def test_likes_can_count_less_for_other_types(monkeypatch):
+    rows = [i for i in range(cat.n) if cat.type[i] == "chairs" and cat.material[i] == "leather" and cat.colour[i] == "brown"][:40:5]
+    p = A.taste.Profile(cat, [("react", {"id": cat.items[i]["id"], "value": 1}) for i in rows] + [("group", {"item_ids": [cat.items[i]["id"] for i in rows[:3]], "value": 1})])
+    monkeypatch.setattr(A.S, "SHARED", 1.0); one = A.taste.GP(cat, p)
+    monkeypatch.setattr(A.S, "SHARED", 0.6); split = A.taste.GP(cat, p)
+    top = lambda g, t: np.sort(g.mean[cat.type == t])[-20:].mean()
+    assert abs(top(one, "chairs") - top(split, "chairs")) < 0.05
+    assert top(split, "sofas") < top(one, "sofas") - 0.03 and top(split, "sofas") > A.S.PRIOR_MEAN
+    assert (split.var > 0).all() and np.isfinite(split.sample(np.arange(300), 3, np.random.default_rng(0))).all()
