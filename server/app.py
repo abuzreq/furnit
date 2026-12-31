@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartParser
+from threadpoolctl import threadpool_limits
 
 from . import choose, search, settings as S, taste
 from .catalogue import Catalogue
@@ -23,6 +24,8 @@ from .groups import liked_groups
 from .store import Store
 
 log = logging.getLogger("furnit")
+# The matrices here are small: extra BLAS threads only add contention (measured about 4x slower).
+threadpool_limits(1, user_api="blas")
 cat = Catalogue()
 store = Store()
 

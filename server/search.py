@@ -35,10 +35,14 @@ def _load():
         try:
             import open_clip
             import torch
+            from huggingface_hub import snapshot_download
 
             torch.set_num_threads(S.TORCH_THREADS)
             model, _, preprocess = open_clip.create_model_and_transforms(S.MODEL_ID)
-            tokenizer = open_clip.get_tokenizer(S.MODEL_ID)
+            # The config names a second repository for the tokenizer. The model's own snapshot
+            # holds the same tokenizer files, so read those and need nothing else.
+            folder = snapshot_download(S.MODEL_ID.split(":", 1)[1], local_files_only=True)
+            tokenizer = open_clip.get_tokenizer(f"local-dir:{folder}")
             model.eval()
             _model = (torch, model, preprocess, tokenizer)
             _embed("warm up", Image.new("RGB", (64, 64)))

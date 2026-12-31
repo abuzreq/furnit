@@ -81,3 +81,13 @@ Added by whoever builds each part: what, alternatives, why.
 | The lab page has no "Use the averaged vector in the shop" button | Keep the button | The API has no way to switch models |
 | "Width" filter offers fixed steps (up to 60, 90, 120, 160, 200, 250 cm) | A slider | One tap, and it matches the other filters |
 | The mock of the API loads only in development with `VITE_MOCK=1` or `npm run dev:mock` | Ship it behind a flag | It stays out of production builds |
+| Server: Shop pages leave out pieces already liked or disliked | Keep liked pieces in the feed | Liked pieces have their own page, and the feed should show something new |
+| Server: besides 4 per type in "All", at most 3 per look group on a page. Both caps relax only if a page cannot otherwise be filled; near-copies never share one | Type cap only | "Spread across types and looks" |
+| Server: "Looks similar", piece pages and search compare full image embeddings, not the 48 taste features | Taste features, which ignore furniture type | Someone looking at a chair expects chairs |
+| Server: "new look" grid places are drawn from the most central quarter of each look group | Farthest piece anywhere | The farthest pieces overall tend to be oddities |
+| Server: a later explicit reaction, or clearing it, drops the weak "untapped" evidence for that piece | Keep both | The later answer replaces the earlier one |
+| Server: a group shows its "more/less like this" state when it overlaps a correction by half or more; repeating a correction on the same pieces replaces it | Exact match only | Groups shift as likes arrive |
+| Server: linear algebra limited to one thread | Library default | Small matrices; extra threads made the fit about 4 times slower on this laptop |
+| Server: the tokenizer is read from the Marqo model's own cached files | Also fetch `timm/ViT-B-16-SigLIP`, which the config names | No second download |
+| Server: search answers 503 with a message while the model is still loading (up to 60 s wait first) | Hold the request; 400 | It is not the visitor's mistake |
+| Server: a synthetic catalogue (`server/devdata.py`, `data/dev/`) has its own database | Share `data/furnit.db` | Made-up ids never reach the real one |
