@@ -33,6 +33,7 @@ Checked 2026-12-30. Counts marked "queried" were computed that day from public m
 
   Two of the 60 lookups (Industrial lamps, Scandinavian lamps) timed out, so those two totals may be slightly low. These counts include marketplace repeats.
 * **Catalogue bias.** Many pieces are Amazon house brands (Rivet, Stone & Beam, Ravenna Home). Scour indexes independent galleries and makers. The demo catalogue is therefore narrower and more mass-market than Scour's, and the video should say so.
+* **Brands and missing fields (sampled 2026-12-30).** 1,648 distinct images, taken in blocks from 11 furniture types of the listings metadata. This is not a random sample, so treat the shares as rough. Five Amazon house brands (Stone & Beam, Rivet, Movian, AmazonBasics, Ravenna Home) make up about 78%. There are 45 brand spellings, and some are the same brand written differently, such as "AmazonBasics" and "Amazon Basics". So "More from this brand" will rarely run out, but a brand says little about style. Fields present: brand 100%, colour 90%, all three dimensions 87%, English name 81%, material 73%. The comparison table must handle blanks.
 * **Images.** The small archive is 3.3 GB at 256 px. The original archive is 118 GB, so the demo should fetch only the originals it needs, one file at a time.
 
 ## Bonn Furniture Styles
