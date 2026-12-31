@@ -39,7 +39,7 @@ KINDS = {
 TYPES = {
     "sofas": ("Sofas", r"sofas?|couch(?:es)?|settees?"), "chairs": ("Chairs", r"chairs?"), "tables": ("Tables", r"tables?"),
     "desks": ("Desks", r"desks?|workstations?|writing tables?"), "beds": ("Beds", r"beds?(?: ?frames?)?|bedsteads?"),
-    "stools": ("Stools and benches", r"stools?"), "storage": ("Storage", r"storage (?:units?|furniture|pieces?)|storage$"),
+    "stools": ("Stools and benches", r"stools?"), "storage": ("Storage", r"storage (?:units?|furniture|pieces?)|^\s*storage\s*$"),
 }
 # word pattern: (label, catalogue colour groups)
 COLOURS = [

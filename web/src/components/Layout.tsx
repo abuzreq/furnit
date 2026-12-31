@@ -13,7 +13,9 @@ export function usePhotoSearch() {
     if (!file) return;
     const problem = photoProblem(file);
     if (problem) return notify(problem);
-    navigate(location.pathname === '/search' ? `/search${location.search}` : '/search', { state: { photo: file } });
+    const params = new URLSearchParams(location.pathname === '/search' ? location.search : '');
+    params.delete('piece'); // a photo takes the place of a chosen piece
+    navigate(`/search?${params}`, { state: { photo: file } });
   };
 }
 

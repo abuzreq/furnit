@@ -335,10 +335,14 @@ async def search_pieces(request: Request):
         data = await upload.read()
         if len(data) > S.MAX_UPLOAD_BYTES:
             raise HTTPException(400, "That photo is too large. The limit is 8 MB.")
-    if not text and not data:
+    piece = form.get("piece")
+    piece = row_of(piece) if isinstance(piece, str) and piece and not data else None      # a photo replaces the piece
+    if not text and not data and piece is None:
         raise HTTPException(400, "Add a few words or a photo.")
 
-    order = "match" if form.get("order") == "match" else "for_you"
+    # next to a chosen piece, the closest look comes first unless asked otherwise
+    order = form.get("order")
+    order = order if order in ("match", "for_you") else "for_you" if piece is None else "match"
     ignore = form.get("ignore")
     ignore = set(ignore[:600].split(",")) if isinstance(ignore, str) else set()
 
@@ -347,7 +351,7 @@ async def search_pieces(request: Request):
         liking = st.gp.mean if st.profile.has_likes else None
         try:
             photo = search.open_photo(data) if data else None
-            found = find.find(engine, text, photo, ignore, liking, order)
+            found = find.find(engine, text, photo, ignore, liking, order, piece=piece)
         except search.BadUpload as exc:
             raise HTTPException(400, str(exc))
         except search.NotReady:

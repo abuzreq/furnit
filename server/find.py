@@ -183,9 +183,25 @@ def scaled(x):
     return (x - lo) / (hi - lo) if hi > lo else np.zeros(len(x))
 
 
-def find(engine, text, photo, ignore=(), taste=None, order="for_you", stages=("words", "looks", "text", "check", "rerank")):
-    """Returns a dict with the rows to show and what to say about them. `taste` is one score per piece, or None."""
+# "tables that go with this couch": with a chosen piece these words only repeat what the piece already says
+PAIRING = [re.compile(p, re.I) for p in (
+    r"\b(?:that |which |to )?(?:would |could |should )?(?:looks?|goe?s?|match(?:es)?|pairs?|similar)\b[^,]*?\b(?:this|it|that|my|the)\b(?:\s+(?:same\s+)?\w+)?",
+    r"\b(?:in |with |of )?(?:the |a )?(?:same|similar|matching) (?:style|look|feel|vibe|design)\b",
+    r"\b(?:that |which )?(?:looks? )?(?:similar|alike|matching)\b")]
+
+
+def without_pairing_words(text):
+    for p in PAIRING:
+        text = p.sub(" ", text)
+    return " ".join(text.split())
+
+
+def find(engine, text, photo, ignore=(), taste=None, order="for_you", stages=("words", "looks", "text", "check", "rerank"), piece=None):
+    """Returns a dict with the rows to show and what to say about them. `taste` is one score per piece, or None.
+    `piece` is the row of a chosen piece: results share its look, whatever their type."""
     cat, n = engine.cat, engine.cat.n
+    if piece is not None:
+        text = without_pairing_words(text)
     r = understand.read(text, engine.brands, engine.known) if text else understand.Request()
     r.wishes = [w for w in r.wishes if w.key not in ignore]
     rest = r.rest
@@ -231,9 +247,12 @@ def find(engine, text, photo, ignore=(), taste=None, order="for_you", stages=("w
         if relaxed:
             note = "Nothing we list fits all of that. These come closest, without " + " or ".join(f"\u201c{w.label}\u201d" for w in relaxed) + "."
 
-    # retrieve three ways, plus the photo, inside the pool
+    if piece is not None:
+        pool = pool & (np.arange(n) != piece)
+
+    # retrieve three ways, plus the photo or the chosen piece, inside the pool
     lists, looks = [], None
-    if text:
+    if text and (piece is None or rest):       # with a chosen piece, words that are already checked add nothing
         words = r.words or r.looks or text
         if "looks" in stages:
             looks = cat.emb @ search.embed(r.looks or text, None)
@@ -246,6 +265,8 @@ def find(engine, text, photo, ignore=(), taste=None, order="for_you", stages=("w
                 lists.append((np.where(pool, engine.text_emb @ v + 1, 0), S.RRF_TEXT * (S.LOOKS_TEXT if about_looks else 1)))
     if photo is not None:
         lists.append((np.where(pool, cat.emb @ search.embed("", photo) + 1, 0), S.RRF_PHOTO if text else 1.0))
+    if piece is not None:
+        lists.append((np.where(pool, cat.look_emb @ cat.look_emb[piece] + 1, 0), S.RRF_PHOTO if lists else 1.0))
     fused = fuse(lists, n)
     rows = np.flatnonzero(pool & (fused > 0))
 

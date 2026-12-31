@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
-import type { Order, SearchResult } from '../api/types';
+import type { Detail, Order, SearchResult } from '../api/types';
 import { Empty, Failed } from '../components/Empty';
 import { Close } from '../components/Icons';
 import { PhotoButton } from '../components/Layout';
@@ -25,8 +25,13 @@ export default function Search() {
   const navigate = useNavigate();
   const action = useNavigationType();
   const { ingest } = useStore();
+  const pieceId = location.state?.photo ? '' : params.get('piece') ?? '';
+  const [chosen, setChosen] = useState<Detail | null>(null);
   const q = (params.get('q') ?? '').trim();
-  const order: Order = params.get('order') === 'match' ? 'match' : 'for_you';
+  // Next to a chosen piece the closest look comes first; otherwise what you may like does.
+  const usual: Order = pieceId ? 'match' : 'for_you';
+  const asked = params.get('order');
+  const order: Order = asked === 'match' || asked === 'for_you' ? asked : usual;
   const ignore = (params.get('ignore') ?? '').split(',').filter(Boolean);
   const photo: File | null = location.state?.photo ?? null;
   const [draft, setDraft] = useState(q);
@@ -39,6 +44,16 @@ export default function Search() {
   useEffect(() => setDraft(q), [q, location.key]);
 
   useEffect(() => {
+    setChosen(null);
+    if (!pieceId) return;
+    let live = true;
+    api.piece(pieceId).then((d) => live && setChosen(d.piece), () => {});
+    return () => {
+      live = false;
+    };
+  }, [pieceId]);
+
+  useEffect(() => {
     if (!photo) return setPreview('');
     const url = URL.createObjectURL(photo);
     setPreview(url);
@@ -46,7 +61,7 @@ export default function Search() {
   }, [photo]);
 
   useEffect(() => {
-    if (!q && !photo) return;
+    if (!q && !photo && !pieceId) return;
     const key = location.key;
     // The last answer is remembered while the next is on its way, so the labels do not blink.
     const show = (next: Omit<State, 'last'>) =>
@@ -55,7 +70,7 @@ export default function Search() {
     if (cached) return show({ key, q, data: cached });
     let live = true;
     show({ key, q });
-    api.search(q, photo, order, ignore).then(
+    api.search(q, photo, order, ignore, pieceId).then(
       (data) => {
         searchCache.set(key, data);
         if (!live) return;
@@ -72,11 +87,12 @@ export default function Search() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const text = draft.trim();
-    if (!text && !photo) return;
+    if (!text && !photo && !pieceId) return;
     // A new search forgets the removed labels but keeps the chosen order.
     const next = new URLSearchParams();
     if (text) next.set('q', text);
-    if (order === 'match') next.set('order', order);
+    if (pieceId) next.set('piece', pieceId);
+    if (order !== usual) next.set('order', order);
     navigate(`/search?${next}`, { state: { photo } });
   };
 
@@ -88,7 +104,7 @@ export default function Search() {
     navigate(`/search?${next}`, { state: { photo: keepPhoto ? photo : null, keepScroll: true } });
   };
 
-  if (!q && !photo) {
+  if (!q && !photo && !pieceId) {
     return (
       <main className="page">
         <Empty
@@ -119,7 +135,7 @@ export default function Search() {
   const sortable = !current?.error && !!held?.can_personalise;
   const answer = data?.answer ?? '';
   const note = data?.note ?? '';
-  const heading = photo ? (q ? `Like your photo, ${q}` : 'Like your photo') : capital(q);
+  const heading = pieceId ? (q ? capital(q) : 'Looks that go together') : photo ? (q ? `Like your photo, ${q}` : 'Like your photo') : capital(q);
 
   return (
     <main className="page search">
@@ -132,10 +148,22 @@ export default function Search() {
             </button>
           </div>
         )}
+        {pieceId && (
+          <div className="preview">
+            {chosen && (
+              <Link to={`/piece/${encodeURIComponent(chosen.id)}`} aria-label={`Back to ${chosen.name}`}>
+                <img src={chosen.img} alt={chosen.name} />
+              </Link>
+            )}
+            <button type="button" className="icon-btn on-photo" aria-label="Search without this piece" onClick={() => change('piece', '')}>
+              <Close />
+            </button>
+          </div>
+        )}
         <div className="search-form">
           <h1 ref={title} tabIndex={-1}>{heading}</h1>
           <label htmlFor="add" className="muted">
-            {photo ? 'Add words to narrow it down, or drop in another photo' : 'Change the words, or drop in a photo'}
+            {pieceId ? `To go with ${chosen?.name ?? 'your piece'}. Say what you need, such as a low walnut table` : photo ? 'Add words to narrow it down, or drop in another photo' : 'Change the words, or drop in a photo'}
           </label>
           <form className="row" onSubmit={submit}>
             <input id="add" className="field" type="text" value={draft} onChange={(e) => setDraft(e.target.value)} />
@@ -175,7 +203,7 @@ export default function Search() {
                 type="button"
                 className={order === value ? 'pill set' : 'pill'}
                 aria-pressed={order === value}
-                onClick={() => order !== value && change('order', value === 'match' ? value : '')}
+                onClick={() => order !== value && change('order', value === usual ? '' : value)}
               >
                 {label}
               </button>

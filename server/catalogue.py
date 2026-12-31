@@ -36,6 +36,11 @@ class Catalogue:
         self.first_grid = [self.index[i] for i in first if i in self.index][:S.GRID_SIZE]
 
         self.type = np.array([it["type"] for it in self.items])
+        # the photo without what every piece of its type shares: used to match looks across furniture types
+        look = self.emb.copy()
+        for t in np.unique(self.type):
+            look[self.type == t] -= look[self.type == t].mean(0)
+        self.look_emb = look / np.maximum(np.linalg.norm(look, axis=1, keepdims=True), 1e-12)
         self.kinds = (self.type[:, None] == np.unique(self.type)[None]).astype(float)     # one column per type
         self.variant = [it.get("variant_group") or it["id"] for it in self.items]
         self.material = np.array([it.get("material_group") or "" for it in self.items])

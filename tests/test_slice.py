@@ -337,3 +337,21 @@ def test_likes_can_count_less_for_other_types(monkeypatch):
     assert abs(top(one, "chairs") - top(split, "chairs")) < 0.05
     assert top(split, "sofas") < top(one, "sofas") - 0.03 and top(split, "sofas") > A.S.PRIOR_MEAN
     assert (split.var > 0).all() and np.isfinite(split.sample(np.arange(300), 3, np.random.default_rng(0))).all()
+
+
+def test_search_from_a_chosen_piece(c):
+    sofa = next(it for it in cat.items if it["type"] == "sofas" and it["material_group"] == "leather" and it["colour_group"] == "brown")
+    go = lambda q="", **kw: c.post("/api/search", data={"text": q, "piece": sofa["id"], **kw})
+    plain = go("tables").json(); tables = ids(plain["items"])
+    assert len(tables) == 24 and all(item(i)["type"] == "tables" for i in tables) and plain["order"] == "match"
+    # the piece leads, so other ways of saying the same thing change nothing
+    for q in ("tables that go with this couch", "matching tables", "tables that look similar", "tables in the same style", "tables that look similar to this sofa"):
+        assert ids(go(q).json()["items"]) == tables, q
+    assert set(tables) != set(ids(ask(c, "tables")["items"]))
+    assert all(item(i)["width_cm"] <= 70 for i in ids(go("side table under 70 cm wide").json()["items"]))
+    assert sofa["id"] not in ids(go().json()["items"]) and go().status_code == 200
+    assert c.post("/api/search", data={"text": "tables", "piece": "nope"}).status_code == 404
+    for word, kind in (("Chairs", "chairs"), ("Storage", "storage"), ("Beds", "beds"), ("Desks", "desks"), ("Stools", "stools")):       # the buttons
+        assert {item(i)["type"] for i in ids(go(word).json()["items"])} == {kind}, word
+    from server.find import without_pairing_words as w
+    assert w("table in matte black that looks like this") == "table in matte black" and w("low walnut table") == "low walnut table"

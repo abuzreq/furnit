@@ -91,10 +91,11 @@ export const api = {
   react: (id: string, value: Reaction) => write<{ counts: Counts }>('/api/react', json('POST', { id, value })),
   undo: () => write<{ undone: boolean; counts: Counts }>('/api/undo', { method: 'POST' }),
   exercise: (body: { session?: string; tapped?: string[]; more?: boolean }) => write<Exercise>('/api/exercise', json('POST', body)),
-  search: (text: string, photo: File | null, order: Order, ignore: string[]) => {
+  search: (text: string, photo: File | null, order: Order, ignore: string[], piece = '') => {
     const form = new FormData();
     if (text) form.append('text', text);
     if (photo) form.append('photo', photo);
+    if (piece) form.append('piece', piece);
     form.append('order', order);
     if (ignore.length) form.append('ignore', ignore.join(','));
     return read<SearchResult>('/api/search', { method: 'POST', body: form });

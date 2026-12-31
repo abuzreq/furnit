@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { Empty, Failed } from '../components/Empty';
@@ -8,6 +8,35 @@ import { LikeDislike } from '../components/ReactionButtons';
 import { useStore } from '../state/store';
 import { useData } from '../state/useData';
 import { cm, listed, useTitle } from '../util';
+
+/** Start a search from this piece: "tables that go with this sofa". */
+function GoWith({ id, type }: { id: string; type: string }) {
+  const { meta } = useStore();
+  const navigate = useNavigate();
+  const [text, setText] = useState('');
+  const go = (q: string) => navigate(`/search?${new URLSearchParams({ q, piece: id })}`);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (text.trim()) go(text.trim());
+  };
+  return (
+    <section className="go-with">
+      <div>
+        <h2>Find pieces to go with it</h2>
+        <p className="muted">Choose what you need next. We look for the same feel.</p>
+      </div>
+      <div className="row">
+        {meta?.types.filter((t) => t.count > 0 && t.id !== type && t.id !== 'other').map((t) => (
+          <button key={t.id} type="button" className="pill" onClick={() => go(t.label.replace(/ and .*/, ''))}>{t.label}</button>
+        ))}
+      </div>
+      <form className="row" onSubmit={submit}>
+        <input className="field" type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Or say it: low walnut coffee table" aria-label="Describe what should go with this piece" />
+        <button type="submit" className="btn">Search</button>
+      </form>
+    </section>
+  );
+}
 
 export default function Piece() {
   const { id = '' } = useParams();
@@ -81,6 +110,7 @@ export default function Piece() {
           <Link to={`/explore/${encodeURIComponent(piece.id)}`} className="explore-link">Explore from this piece</Link>
         </div>
       </div>
+      <GoWith key={piece.id} id={piece.id} type={piece.type} />
       {similar.length > 0 && (
         <section className="similar">
           <h2>Looks similar</h2>
