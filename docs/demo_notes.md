@@ -26,3 +26,7 @@ Checkpoint 1 approved on 2026-12-30: the approach, the stack (React, TypeScript,
 
 * That the GP does better than an averaged taste vector for people with mixed tastes. Ahmed skipped the early test on 2026-12-30, so the evaluation milestone is the first evidence.
 * That the image embeddings separate furniture styles.
+
+## Interface direction, 2026-12-30
+
+The first three layouts put the model on show, with a taste map and a live panel. Ahmed asked for a normal furniture shop instead, with the learning kept in the background, plus a radial explore mode. Details are in [interface_brief.md](designs/interface_brief.md). For the video: show what the system learned through the shop itself, and use the hidden panel only to compare the two models.

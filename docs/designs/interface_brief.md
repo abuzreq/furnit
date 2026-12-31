@@ -58,3 +58,31 @@ Canvas, private to Ahmed: https://claude.ai/artifact/Nb16UonnYL6448fakS9N6s
 **Proposed:** B, opening with A's full-screen grids. If time runs short, drop the panel's map and keep its taste strips.
 
 Not drawn yet: phone layouts, the piece view, filters beyond search, and the "return to the exercise" entry point outside the profile. The pictures are stand-ins, so layouts still need a check with real ABO photos.
+
+## Second round, 2026-12-30: a simpler shop
+
+This replaces the three layouts above. Where this section and anything earlier differ, this section wins.
+
+**Ahmed's direction:** simpler, and close to typical catalogue shopping. Search by image or description, or just browse. Nothing technical on screen, so no maps of similarity or taste. Add an explore mode: one piece in the middle, with smaller pieces around the edge in directions such as similar looks, same brand, same taste and not seen before.
+
+| Screen | What it does |
+|---|---|
+| Shop | Categories, filters and a photo grid. "Familiar / A mix / More new" replaces the surprise dial. A few pieces are marked "New to you" |
+| Search | A description, a photo, or a photo plus words such as "in lighter wood" |
+| A piece | Details, Save, Like, Not for me, "Looks similar", and "Explore from this piece" |
+| Explore | One large piece. Four directions: looks similar, more from this brand, your taste, new to you. Picking a small piece moves it to the middle. Back retraces the path |
+| Start with pictures | Optional grids of eight. Offered from the shop, not forced on the first visit |
+| Your taste | Groups of photos with plain names. More like this, Less like this, Remove, Undo |
+
+**Dropped:** the taste map, the preference heatmap, the live side panel and the trait sliders. The brief asked for the map and heatmap; Ahmed's direction overrides that. The hidden comparison panel stays, for the video only.
+
+**How explore teaches the model:** picking a small piece is weak evidence, because people also click from curiosity. Like, Save and Not for me stay the strong evidence. To settle in the design doc.
+
+### Effects on earlier decisions
+
+* **Search moves from "first to cut" to core.** This reverses the cut order in `concepts_brief.md`. The dropped map gives some of that time back.
+* **The server must run the image and text model live.** Photos and descriptions have to be turned into embeddings when they arrive. This reverses decision 9 in `concepts_brief.md` (PyTorch stays out of the container). It needs more memory, so check the size before choosing a host. 512 MB is unlikely to be enough.
+* **One model must handle both pictures and words**, so the choice is limited to image-and-text models such as CLIP or SigLIP.
+* **Uploaded photos:** use them for the search, then discard them. Limit file size and type.
+* **"More from this brand" needs a check.** ABO has a brand field, but many pieces are Amazon house brands. Count pieces per brand, and hide this direction when a brand has too few.
+* **Proposed new cut order:** phone version of Explore, filters other than type, combining a photo with words, the Saved page.
