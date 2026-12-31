@@ -6,7 +6,7 @@
 
 * One personal taste profile per designer. No client or project profiles.
 * 3 to 5 hours to build, in one run, phase by phase, once the specs are final. The demo is to be shared on 2026-12-31.
-* ABO only, filtered to furniture. Removing lamps, light fixtures and mirrors leaves **4,728 distinct pieces**: chairs 1,541, sofas 921, tables 709, stools 344, ottomans 335, shelves 203, cabinets 146, desks 128, beds 119, other furniture 95, dressers 70, benches 69, bed frames 48.
+* ABO only, filtered to furniture. Removing lamps, light fixtures and mirrors leaves **4,728 pieces with distinct main images** (some colour variants probably remain): chairs 1,541, sofas 921, tables 709, stools 344, ottomans 335, shelves 203, cabinets 146, desks 128, beds 119, other furniture 95, dressers 70, benches 69, bed frames 48.
 * If the simple baseline ties for people with one consistent style, the video says so. The claim under test is that the main engine does better on mixed tastes.
 * If time runs short, cut search, filters and product pages before the exercise, live profile, surprise dial or comparison.
 
@@ -20,13 +20,13 @@ In plain terms: each piece has an unknown appeal score. Similar-looking pieces g
 
 | # | Use case | Fit | Why, and what is needed |
 |---|---|---|---|
-| 1 | Learn from 10 to 20 choices with no history | Good | Built for few, relative answers |
+| 1 | Learn from the 8 to 11 answers the exercise gives, with no history | Good | Built for few, relative answers |
 | 2 | Hold separate tastes | Good, with a condition | The Matérn part can form several peaks; the linear part cannot. If the length scale is too long, the peaks merge |
 | 3 | Pick the next pair | Good | EUBO favours pairs where at least one is likely to appeal, so it avoids two ugly pieces |
 | 4 | Rank the browsing feed | Good | Thompson sampling uses the same model |
 | 5 | Learn from likes, saves and skips | **Partial** | A like is not a comparison. See challenge 1 |
 | 6 | Surprise | **Partial** | Uncertainty finds unfamiliar pieces, but also irrelevant ones. Needs a minimum plausible appeal |
-| 7 | Show and correct the profile | **Partial** | The heatmap comes directly from the model. Reasons in words do not. See challenge 5 |
+| 7 | Show and correct the profile | **Partial** | Each piece's score comes from the model, so pieces on the map can be coloured by it. The map itself is a 2D approximation. Reasons in words do not come from the model. See challenge 5 |
 | 8 | Different taste by category, such as industrial tables with soft sofas | **Partial** | One shared taste is assumed. A category term could be added later |
 | 9 | Taste that changes over time | **Partial** | No sense of time by itself. Old choices need less weight |
 | 10 | "More like this" on a product | Not needed | Nearest embeddings do this directly |
@@ -39,8 +39,8 @@ In plain terms: each piece has an unknown appeal score. Similar-looking pieces g
 ## Challenges to the proposal
 
 1. **Comparisons alone have no zero.** They say A beats B, never that A is liked. "Neither", likes, skips and the heatmap all need a neutral point. Fix: add one imaginary reference piece with appeal fixed at zero. A like becomes "beats the reference", "neither" becomes "reference beats both". Everything then uses the same comparison rule.
-2. **Normalise after centring, not before.** Raw embeddings from these models sit close together, so most pieces look alike to the kernel. Subtract the category average, apply PCA, then L2-normalise. On normalised vectors distances run only from 0 to 2, so the length scale should start at the median distance between pieces.
-3. **Do not tune the kernel from 15 choices.** There is too little data, and the scores would jump between clicks. Fix the length scale and the balance between the two kernels offline with simulated users, then freeze them. Recent work found that sensible length-scale assumptions, rather than exotic models, are what make standard GPs work in high dimensions [S]. This supports the proposal's simplicity.
+2. **Normalise after centring, not before.** Raw embeddings from these models sit close together, so most pieces look alike to the kernel. Subtract the category average, apply PCA, then L2-normalise. On normalised vectors distances run only from 0 to 2, so the length scale should be searched from about 0.3 to 1.0 times the median distance between pieces. *Corrected after review: at the median itself, typical pairs still correlate at 0.52, which blurs separate tastes together.*
+3. **Do not tune the kernel from about 10 answers.** There is too little data, and the scores would jump between clicks. Fix the length scale and the balance between the two kernels offline with simulated users, then freeze them. Recent work found that sensible length-scale assumptions, rather than exotic models, are what make standard GPs work in high dimensions [S]. This supports the proposal's simplicity.
 4. **EUBO looks for the best piece, not the whole taste.** It can settle on the first taste it finds and miss the second. The opening grids must cover the catalogue, and at least one or two later pairs should test an unexplored area. EUBO for pairs and Thompson sampling for the feed are complements, not alternatives.
 5. **It cannot explain itself.** Traits must be read off afterwards by comparing high- and low-scoring pieces along named directions. A correction such as "less rustic" can enter as a few artificial comparisons, with a visible undo.
 6. **A grid pick is not seven independent facts.** One pick from 8 becomes 7 comparisons that share one decision, so each should carry less than full weight. In favour of grids: the qEUBO paper reports a substantial benefit from asking about more than two options at once [S].
@@ -60,6 +60,7 @@ Throwaway, unoptimised NumPy script on random clustered vectors: 4,728 pieces, 4
 * The exercise is fast enough. Long browsing sessions are not.
 * Start each refit from the last answer, keep only about 100 to 150 influential pieces, and let the like button respond before the model finishes.
 * Sampling all 4,728 pieces together is wasteful: that covariance alone took 1.1 s and 179 MB. Sample from a shortlist of about 400.
+* With 12 runs, the 95th percentile is close to the single slowest run.
 * This measures speed only. It says nothing about accuracy.
 
 ## Consequences for the plan

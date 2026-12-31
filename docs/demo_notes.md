@@ -8,6 +8,16 @@ Running notes for the walkthrough video.
 * 2026-12-30: ABO's licence is reported as non-commercial in its paper and on AWS, but the official bucket moved to CC BY 4.0 in 2023.
 * 2026-12-30: ABO has no prices, so the demo has no price filter.
 
+* 2026-12-30: The main argument for the GP is weaker than expected. In 48 dimensions, the average of two unrelated tastes still has about 0.71 similarity to each, so one averaged vector may serve mixed tastes better than intuition suggests. This came out of an independent design review and is now the first thing to test.
+* 2026-12-30: The GP refit is quick after the exercise (about 35 ms) but took 0.4 to 0.9 s at about 220 observations in a rough script.
+
 ## Decisions
 
-None approved yet. Proposals are in [preference_research.md](research/preference_research.md).
+Set by Ahmed on 2026-12-30:
+
+* One personal profile per designer. Client projects are out.
+* ABO, furniture only (4,728 pieces).
+* Start from a pairwise Gaussian process over image embeddings, open to challenge.
+* Report honestly if the simple method ties for people with one consistent style.
+
+Everything else is a proposal in [concepts_brief.md](../concepts_brief.md).

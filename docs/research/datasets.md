@@ -25,7 +25,7 @@ Checked 2026-12-30. Counts marked "queried" were computed that day from public m
 * **Attribution is required.** Credit Amazon.com for the data and images. Credit Guillaumin, Dideriksen, Deng, Arora (Amazon.com), Collins and Malik (UC Berkeley) for building the dataset. The demo and the video both need this credit.
 * **Size after removing repeats.** There are about 7,600 listings across 16 furniture and lighting types, before deduplication. A public copy that keeps one entry per main image, with an English name, has 5,749: chairs 1,541, sofas 921, tables 709, light fixtures 463, lamps 457, stools 344, ottomans 335, shelves 203, others 776. Some colour variants probably remain.
 * **There is no price field.** The interface can filter by category, material, colour and dimensions, but not price. Inventing prices would be misleading.
-* **Style labels are thin.** About half the chair listings and 60% of the sofa listings have a `style` value, but many hold text such as "Sofa" or "Velvet". Exact matches on 12 common style names across chairs, sofas, tables, lamps and light fixtures give at least 1,247 listings:
+* **Style labels are thin.** About half the chair listings and 60% of the sofa listings have a `style` value, but many hold text such as "Sofa" or "Velvet". Exact matches on 11 common style names across chairs, sofas, tables, lamps and light fixtures give at least 1,247 listings:
 
 | Modern | Transitional | Mid-century | Industrial | Contemporary | Rustic | Classic | Traditional | Glam | Scandinavian | Farmhouse |
 |---|---|---|---|---|---|---|---|---|---|---|

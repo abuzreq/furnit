@@ -17,7 +17,7 @@ Research notes for Checkpoint 1, 2026-12-30. Dataset findings are in [datasets.m
 | What to show | Most informative pairs in the exercise, Thompson sampling while browsing | Nearest to the taste vector |
 | Surprise | A dial that reserves slots for unfamiliar pieces the model still finds plausible | None |
 
-The central bet is that people have several tastes at once, and one average lands between them. Someone who likes both raw industrial and soft Scandinavian pieces should not be shown the midpoint.
+The central bet is that people have several tastes at once, and one average lands between them. Someone who likes both industrial and rustic pieces should not be shown the midpoint. **Review found this bet weaker than it sounds:** in 48 dimensions the average of two unrelated tastes still has about 0.71 similarity to each, so it may serve both reasonably well. It has to be tested, not assumed.
 
 ## A. Ways to ask
 
@@ -37,7 +37,7 @@ The central bet is that people have several tastes at once, and one average land
 
 What the evidence says:
 
-* **Grids suit visual exploration.** Sequential Gallery models a grid pick as "chosen beats everything else shown". In its study, 5 of 6 people were satisfied within 15 rounds, at about 14.8 seconds per four-click round, and rated the grid 6.5 out of 7 for inspiration [R, numbers from an extracted summary]. The study is small and is about photo editing, not shopping.
+* **Grids suit visual exploration.** Sequential Gallery models a grid pick as "chosen beats everything else shown". In its study, 5 of 6 people were satisfied within 15 rounds, at about 14.8 seconds per four-click round, and rated the grid 6.5 out of 7 for inspiration [S, extracted summary of the paper]. The study is small and is about photo editing, not shopping.
 * **Choosing feels easier than rating.** Graus and Willemsen (2015) found that picking from sets took less perceived effort than rating items. Part of the extra satisfaction came from showing popular items. A 2025 thesis found choice-based input slower [S].
 * **Skips are noisy.** FeedRec treats skipped items as possibly relevant. Other work separates quick skips from slow ones [S].
 
@@ -51,7 +51,7 @@ One 2026 preprint reports style retrieval on WikiArt paintings: CLIP ViT-L 58.4,
 
 This is evidence about paintings, not furniture on white backgrounds, so **the choice should be measured, not assumed**. In Milestone 2, embed the same pieces with SigLIP 2, OpenCLIP and DINOv2. For each piece, check how often its nearest neighbours *within the same category* share its style label. My prediction is that SigLIP 2 or OpenCLIP wins. Both also support text, which the trait names need.
 
-Subtracting each category's average embedding should stop "chair versus sofa" from dominating. The same test, with and without centring, will show whether it does.
+Subtracting each category's average embedding should stop "chair versus sofa" from dominating. Checking that needs neighbours *across* categories (are a rustic chair's nearest tables rustic?), because centring does not change distances within one category.
 
 ### Profile model
 
@@ -67,7 +67,7 @@ Subtracting each category's average embedding should stop "chair versus sofa" fr
 
 **The strongest argument against it.** With only 10 to 20 choices, a linear model may be just as accurate and easier to explain. I found no direct comparison on image embeddings. The linear kernel alone *is* the Bayesian linear model, so the evaluation can switch the local part off and report the result. If linear wins for single-taste users, that is a finding worth showing.
 
-**Precedent for several tastes.** Pinterest's PinnerSage groups a user's actions with Ward clustering, represents each group by a real item, and fades old actions over time. Against a single-embedding system, its online test reported +4% homefeed volume and +20% shopping volume [R, numbers from an extracted summary]. Its successor, PinnerFormer, returned to a single learned embedding [S], but that relies on training data from a very large user base, which this demo lacks.
+**Precedent for several tastes.** Pinterest's PinnerSage groups a user's actions with Ward clustering, represents each group by a real item, and fades old actions over time. Against a single-embedding system, its online test reported +4% homefeed volume and +20% shopping volume [S, extracted summary of the paper]. Its successor, PinnerFormer, returned to a single learned embedding [S], but that relies on training data from a very large user base, which this demo lacks.
 
 ### What to show
 
