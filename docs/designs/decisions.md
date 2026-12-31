@@ -164,3 +164,9 @@ Added by whoever builds each part: what, alternatives, why.
 | Not chosen | Render free plan | 512 MB of memory; we need 2 GB |
 | Not chosen | Hugging Face, free account | Cannot run this privately without the $9 plan |
 | Not chosen | Tunnel from the laptop | Free and needs no card, but only works while the laptop is on |
+
+**Invitation to pick, moved 2026-12-31**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Ahmed: "Pick a few" sits at the top of the shop until the visitor likes something | After the first 12 pieces, as before; opening the exercise by itself | It was more than a screen down on a laptop and about five on a phone, so new visitors could miss it. Returning visitors still find it after 12 pieces |

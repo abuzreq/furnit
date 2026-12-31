@@ -11,7 +11,19 @@ import { useTitle } from '../util';
 
 const PAGE = 12;
 
-function Feed({ query, matching }: { query: string; matching: boolean }) {
+function Invitation() {
+  return (
+    <div className="callout">
+      <div>
+        <h2>Not sure where to start?</h2>
+        <p className="muted">Pick a few pieces so we can recommend more.</p>
+      </div>
+      <Link to="/start" className="btn dark">Pick a few</Link>
+    </div>
+  );
+}
+
+function Feed({ query, invite }: { query: string; invite: boolean }) {
   const location = useLocation();
   const action = useNavigationType();
   const { ingest, tasteVersion } = useStore();
@@ -85,15 +97,7 @@ function Feed({ query, matching }: { query: string; matching: boolean }) {
       )}
       {view.items.length > 0 && <Grid cards={view.items.slice(0, PAGE)} />}
       {!view.items.length && view.hasMore && !error && <SkeletonGrid count={PAGE} />}
-      {!matching && (view.items.length > 0 || empty) && (
-        <div className="callout">
-          <div>
-            <h2>Not sure where to start?</h2>
-            <p className="muted">Pick a few pieces so we can recommend more.</p>
-          </div>
-          <Link to="/start" className="btn dark">Pick a few</Link>
-        </div>
-      )}
+      {invite && (view.items.length > 0 || empty) && <Invitation />}
       {view.items.length > PAGE && <Grid cards={view.items.slice(PAGE)} />}
       {error && <Failed message={error.message} retry={more} />}
       <div ref={sentinel} className="sentinel" role="status">
@@ -106,7 +110,7 @@ function Feed({ query, matching }: { query: string; matching: boolean }) {
 export default function Shop() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const { meta } = useStore();
+  const { meta, counts } = useStore();
   const type = params.get('type');
   useTitle(meta?.types.find((t) => t.id === type)?.label ?? '');
 
@@ -122,8 +126,14 @@ export default function Shop() {
   };
   const filtered = FILTER_KEYS.some((k) => k !== 'type' && params.get(k));
 
+  // New visitors are invited first. Decided once per visit to the page, so nothing jumps at the first like.
+  const isNew = useRef<boolean | null>(null);
+  if (isNew.current === null && meta) isNew.current = counts.liked === 0;
+  const inviteFirst = isNew.current === true && !pieceId && !type && !filtered;
+
   return (
     <main className="page shop">
+      {inviteFirst && <Invitation />}
       {pieceId ? (
         <div>
           <h1 className="matching">{chosen ? `To go with ${chosen.name}` : 'Pieces that go together'}</h1>
@@ -140,7 +150,7 @@ export default function Shop() {
           </Link>
         )}
       </div>
-      <Feed key={location.key} query={query} matching={!!pieceId} />
+      <Feed key={location.key} query={query} invite={!pieceId && !inviteFirst && !!meta} />
     </main>
   );
 }
