@@ -34,7 +34,7 @@ Full account: [eval/results.md](eval/results.md).
 ## Still unproven: do not state as fact
 
 * That real people enjoy the surprises. Only simulated shoppers have been used.
-* That results hold beyond a few Amazon house brands.
+* That results hold beyond the three Amazon house brands behind 81% of the labelled pieces.
 
 ## Interface direction, 2026-12-30
 

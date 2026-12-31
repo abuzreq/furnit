@@ -45,4 +45,4 @@ One visitor at a time, no internet in between.
 
 * Simulated shoppers are not people, and seller labels are a rough stand-in for taste. "Modern" and "transitional" overlap.
 * The shoppers share the same 606 pieces, so the intervals are narrower than they should be.
-* All labelled pieces come from a few Amazon house brands.
+* 81% of the labelled pieces come from three Amazon house brands: Rivet, Stone & Beam and Ravenna Home.
