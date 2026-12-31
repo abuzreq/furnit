@@ -152,3 +152,15 @@ Added by whoever builds each part: what, alternatives, why.
 | Hosting package holds only what the shop needs (`deploy/package.py`): no visitor data, secrets, notes or tests | Push the repository | Keeps the source and data private |
 | Models are fetched when the container is built, at fixed versions | Fetch at start | Faster start; no change behind our back |
 | Likes on the hosted copy are cleared when it restarts | A database service | Enough for a demo, and nothing personal is kept |
+
+**Free hosting, checked 2026-12-30 (not yet online)**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Recommended: Modal, one small copy always on | See below | Private code, $30 of free compute a month, a spending cap, about $20 a month needed |
+| Not chosen | Northflank free plan | $20 of free resources; 2 GB with a full processor costs $24 |
+| Not chosen | Google Cloud Run | Free allowance is enough only if it sleeps, so visitors wait; more setup |
+| Not chosen | Oracle free server | Enough memory, but a whole server to look after, and idle ones may be taken back |
+| Not chosen | Render free plan | 512 MB of memory; we need 2 GB |
+| Not chosen | Hugging Face, free account | Cannot run this privately without the $9 plan |
+| Not chosen | Tunnel from the laptop | Free and needs no card, but only works while the laptop is on |
