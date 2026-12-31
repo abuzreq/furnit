@@ -7,6 +7,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 import open_clip
 import torch
+from huggingface_hub import snapshot_download
 
 torch.set_num_threads(max(1, (os.cpu_count() or 4) - 4))  # leave cores free for the rest of the laptop
 
@@ -17,6 +18,7 @@ def load():
 
 
 def embed_text(model, texts):
-    tok = open_clip.get_tokenizer(f"hf-hub:{MODEL}")
+    # the config names a second repository for the tokenizer; the model snapshot has the same files
+    tok = open_clip.get_tokenizer(f"local-dir:{snapshot_download(MODEL, local_files_only=True)}")
     with torch.inference_mode():
         return model.encode_text(tok(texts), normalize=True).numpy().astype("float32")
