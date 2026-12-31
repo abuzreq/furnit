@@ -1,37 +1,6 @@
-# Furnit
+# Furnit shop (front end)
 
-A small furniture shop that learns one designer's taste from what they pick, never from style labels.
-
-## Run it
-
-Needs the files in `data/` (see `pipeline/`).
-
-```
-cd web && npm install && npm run build && cd ..
-python -m uvicorn server.app:app --port 8000
-```
-
-Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LAB_KEY` in `.env` (see `.env.example`).
-
-## Find your way
-
-* `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
-* `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out
-* `docs/video_script.md`, `docs/demo_notes.md`: the walkthrough
-* `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
-
-## Rebuild the data
-
-```
-python pipeline/download_meta.py
-python pipeline/download_model.py
-python -X utf8 pipeline/build_catalogue.py
-python pipeline/download_photos.py
-python pipeline/download_originals.py
-python pipeline/embed.py
-python -X utf8 pipeline/filter_photos.py
-python -X utf8 pipeline/build_features.py
-```
-
-Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0.
+    npm install
+    npm run dev:mock   # no server needed (the same as VITE_MOCK=1; the lab key is "mock")
+    npm run dev        # proxies /api and /img to http://localhost:8000
+    npm run build      # writes dist/, which the server serves

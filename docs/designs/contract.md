@@ -62,10 +62,10 @@ Explore labels: "Looks similar", "More from {brand}", "Based on your likes", "No
 ## Taste model
 
 * Evidence is a list of `(winner, loser, weight)`, where either side may be the neutral piece with score 0. Likelihood: probit. Fit: Laplace.
-* Kernel on `feat`: `0.3 * (x . y) + 1.0 * Matern52(distance / l)`, with `l = 0.6 * median_distance`. Prior mean -0.3. Noise 0.5.
+* Kernel on `feat`: `0.1 * (x . y) + 1.0 * Matern52(distance / l)`, with `l = 0.45 * median_distance`. Prior mean -0.3. Noise 0.5.
 * Weights: like, dislike, tap 1.0. Untapped pieces share 0.5 per grid. Taps in one grid total at most 3. Group correction 2.0, placed at the group's normalised average.
 * Use the latest 150 rated pieces. All settings live in one file.
-* Shop page of 12: 10 best guesses, spread so that no type fills more than 4 places in "All" and near-copies never share a page. 2 surprises: from the better half of plausible appeal (best guess plus uncertainty), as far as possible from every liked piece. Before any like: pieces drawn in turn from different look groups.
+* Shop page of 12: 10 best guesses, spread so that no type fills more than 4 places in "All" and near-copies never share a page. 2 surprises: typical pieces of looks with no likes, from the half of the shop farthest from every like, most plausible first. Near-copies of liked or disliked pieces are left out. Before any like: pieces drawn in turn from different look groups.
 * Exercise grids 2 and 3: 5 Thompson draws, 3 new looks. No taps so far: 8 new looks.
 * Averaged rival: normalised liked average minus 0.5 times the disliked average, on `feat`.
 * Saves are never read by the model.

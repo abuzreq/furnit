@@ -1,0 +1,37 @@
+{
+ "Like or dislike": {
+  "n": 40,
+  "p50": 6,
+  "p95": 6
+ },
+ "Next Shop page after a like": {
+  "n": 40,
+  "p50": 44,
+  "p95": 56
+ },
+ "Explore step after a like": {
+  "n": 40,
+  "p50": 46,
+  "p95": 58
+ },
+ "Liked page": {
+  "n": 20,
+  "p50": 11,
+  "p95": 27
+ },
+ "Search by words": {
+  "n": 18,
+  "p50": 161,
+  "p95": 195
+ },
+ "Search by photo": {
+  "n": 20,
+  "p50": 382,
+  "p95": 546
+ },
+ "Search by photo and words": {
+  "n": 20,
+  "p50": 492,
+  "p95": 580
+ }
+}

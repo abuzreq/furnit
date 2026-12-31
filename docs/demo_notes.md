@@ -22,10 +22,19 @@ Set by Ahmed on 2026-12-30:
 
 Checkpoint 1 approved on 2026-12-30: the approach, the stack (React, TypeScript, Vite, FastAPI, NumPy, SQLite) and the cut order in [concepts_brief.md](../concepts_brief.md). The host is still open.
 
-## Untested claims: do not state as fact
+## What was found, 2026-12-30
 
-* That the GP does better than an averaged taste vector for people with mixed tastes. Ahmed skipped the early test on 2026-12-30, so the evaluation milestone is the first evidence.
-* That the image embeddings separate furniture styles.
+Full account: [eval/results.md](eval/results.md).
+
+* **Tie** between the Gaussian process and the averaged vector on the measure chosen in advance. It leads on overall fit (+4.8 points after 32 answers), and the lead grows with use.
+* The image model separates furniture styles only faintly (33% against 18% by chance).
+* Using the shop found things the automatic checks missed: a blank page caused by a Windows file-type setting, a glass shower shelf offered as a "surprise", and a Shop page that kept loading by itself.
+* Good story for the video: picking the piece farthest from someone's taste finds oddities, not discoveries. Surprises now come from typical pieces of looks they have not liked yet.
+
+## Still unproven: do not state as fact
+
+* That real people enjoy the surprises. Only simulated shoppers have been used.
+* That results hold beyond a few Amazon house brands.
 
 ## Interface direction, 2026-12-30
 
