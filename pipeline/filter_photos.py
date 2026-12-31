@@ -50,6 +50,9 @@ def main():
     emb = np.load(CACHE / "emb_all.npy")
     for p in items:
         p["name"] = clean_name(p["name"])
+        if (p["material"] or "").lower().strip() in ("stone", "stone & beam", "beam"):      # the brand, not the material
+            p["material"] = None
+            p["material_group"] = "stone" if re.search(r"stone|marble", p["name"], re.I) else None
     assert len(items) == len(emb)
 
     import model as M

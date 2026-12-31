@@ -73,6 +73,18 @@ GROUP_MATCH = 0.5              # overlap needed to show a correction's state on 
 
 # Search and uploads
 SEARCH_RESULTS = 24
+SEARCH_DEPTH = 300             # how far down each list the fusion looks
+SEARCH_CANDIDATES = 96         # kept after fusion and checks
+RRF_K = 60
+RRF_LOOKS, RRF_WORDS, RRF_TEXT, RRF_PHOTO = 1.0, 2.0, 0.7, 3.0      # words: chosen in evaluation/search_eval.py
+LOOKS_TEXT = 0.15              # weight of the two text lists when a request is only about looks
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
+SENTENCE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+RERANK_TOP = 24
+RERANK_CHARS = 330
+RERANK_WEIGHT = 0.5
+TASTE_WITHIN = 36              # taste reorders only this many of the most relevant pieces
+TASTE_WEIGHT = 0.6
 MODEL_ID = "hf-hub:Marqo/marqo-ecommerce-embeddings-B"
 MODEL_RETRY_SECONDS = 30
 SEARCH_WAIT_SECONDS = 60

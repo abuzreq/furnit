@@ -19,7 +19,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartParser
 from threadpoolctl import threadpool_limits
 
-from . import choose, search, settings as S, taste
+from . import choose, find, search, settings as S, taste
 from .catalogue import Catalogue
 from .groups import liked_groups
 from .store import Store
@@ -32,6 +32,7 @@ for _type, _ext in (("text/javascript", ".js"), ("text/css", ".css"), ("font/wof
 threadpool_limits(1, user_api="blas")
 cat = Catalogue()
 store = Store()
+engine = find.Engine(cat)
 
 # Uploads must stay in memory: never let the form parser spill them to a temporary file.
 MAX_BODY = S.MAX_UPLOAD_BYTES + 64 * 1024
@@ -173,13 +174,16 @@ def piece(piece_id: str, request: Request):
 
 
 @app.get("/api/explore/{piece_id}")
-def explore(piece_id: str, request: Request, per: int = 3, seen: str = ""):
+def explore(piece_id: str, request: Request, per: int = 3, seen: str = "", type: Optional[str] = None,
+            material: Optional[str] = None, colour: Optional[str] = None, brand: Optional[str] = None,
+            width_max: Optional[float] = None):
     i, st = row_of(piece_id), state(request)
     visitor = request.state.visitor
     seen_rows = [cat.index[p] for p in seen.split(",")[:500] if p in cat.index]
     before = {cat.index[p] for p in store.shown(visitor) if p in cat.index}
     gp = st.gp if st.profile.has_likes else None
-    directions = choose.explore(cat, st.profile, gp, i, max(1, min(per, 6)), seen_rows, before, visitor)
+    directions = choose.explore(cat, st.profile, gp, i, max(1, min(per, 6)), seen_rows, before, visitor,
+                                cat.mask(type, material, colour, brand, width_max), bool(type))
     return {"center": st.cards([i])[0],
             "directions": [{"key": k, "label": label, "items": st.cards(rows)}
                            for k, label, rows in directions]}
@@ -321,17 +325,21 @@ async def search_pieces(request: Request):
     if not text and not data:
         raise HTTPException(400, "Add a few words or a photo.")
 
+    order = "match" if form.get("order") == "match" else "for_you"
+    ignore = form.get("ignore")
+    ignore = set(ignore[:600].split(",")) if isinstance(ignore, str) else set()
+
     def run():
+        st = state(request)
+        liking = st.gp.mean if st.profile.has_likes else None
         try:
             photo = search.open_photo(data) if data else None
-            vector = search.embed(text, photo)
+            found = find.find(engine, text, photo, ignore, liking, order)
         except search.BadUpload as exc:
             raise HTTPException(400, str(exc))
         except search.NotReady:
             raise HTTPException(503, "Search is still starting. Try again in a moment.")
-        picker = choose.Picker(cat)
-        picker.fill(np.argsort(-(cat.emb @ vector), kind="stable")[:S.SEARCH_RESULTS * 8], S.SEARCH_RESULTS)
-        return {"items": state(request).cards(picker.rows)}
+        return {"items": st.cards(found.pop("rows")), **found}
 
     return await run_in_threadpool(run)
 

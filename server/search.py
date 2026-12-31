@@ -1,4 +1,4 @@
-"""Words and photo search with Marqo Ecommerce B, loaded from the local Hugging Face cache only."""
+"""The search models, loaded from the local Hugging Face cache only: photos and words, sentences, and a reranker."""
 import io
 import logging
 import os
@@ -18,6 +18,7 @@ log = logging.getLogger("furnit.search")
 _ready = threading.Event()
 _lock = threading.Lock()
 _model = None
+_text = None      # (sentence model, reranker), or None when they are not on this machine
 
 
 class BadUpload(ValueError):
@@ -46,6 +47,7 @@ def _load():
             model.eval()
             _model = (torch, model, preprocess, tokenizer)
             _embed("warm up", Image.new("RGB", (64, 64)))
+            _load_text(torch)
             _ready.set()
             log.warning("search model ready")
             return
@@ -54,6 +56,37 @@ def _load():
                 log.warning("search model not available yet (%s); retrying", type(exc).__name__)
                 warned = True
             time.sleep(S.MODEL_RETRY_SECONDS)
+
+
+def _load_text(torch):
+    """Search still works without these two, with less precision."""
+    global _text
+    try:
+        from sentence_transformers import CrossEncoder, SentenceTransformer
+
+        sentence = SentenceTransformer(S.SENTENCE_MODEL, device="cpu")
+        reader = CrossEncoder(S.RERANK_MODEL, device="cpu", max_length=112)
+        # 8-bit weights: about twice as fast on a processor
+        reader.model = torch.quantization.quantize_dynamic(reader.model, {torch.nn.Linear}, dtype=torch.qint8)
+        reader.predict([("warm up", "warm up")], show_progress_bar=False)
+        _text = (sentence, reader)
+    except Exception as exc:
+        log.warning("text models not available (%s); searching without them", type(exc).__name__)
+
+
+def embed_sentence(text):
+    if not _text:
+        return None
+    with _lock:
+        return _text[0].encode([text], normalize_embeddings=True, show_progress_bar=False)[0]
+
+
+def rerank(query, documents):
+    """One relevance score per document, or None."""
+    if not _text:
+        return None
+    with _lock:
+        return np.asarray(_text[1].predict([(query, d) for d in documents], batch_size=32, show_progress_bar=False), float)
 
 
 def warm_up():

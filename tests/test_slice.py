@@ -211,3 +211,74 @@ def test_surprises_are_typical_pieces_of_other_looks(c):
 def test_names_and_pictures_are_clean():
     assert not [x["name"] for x in cat.items if re.search(r"&\w*;?|^(from|by|brand of) amazon", x["name"].replace(" & ", " "), re.I)][:5]
     assert not [x["name"] for x in cat.items if re.search(r"suction|shower", x["name"], re.I)]
+
+
+def ask(c, text, **more):
+    r = c.post("/api/search", files={k: (None, v) for k, v in {"text": text, **more}.items()})
+    assert r.status_code == 200, r.text
+    return r.json()
+def item(i): return cat.items[cat.index[i]]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def models():
+    A.search.warm_up(); A.search.embed("x", None)
+
+
+def test_search_respects_firm_requests(c):
+    r = ask(c, "blue velvet sofa under 200 cm")
+    assert {u["label"] for u in r["understood"]} == {"Sofas", "Blue", "Velvet", "Up to 200 cm wide"}
+    for i in ids(r["items"]): assert item(i)["type"] == "sofas" and item(i)["width_cm"] <= 200
+    # pieces that fit everything come first; after them, ones whose listing leaves something out
+    fits = [item(i)["colour_group"] == "blue" and "velvet" in f"{item(i)['material']} {item(i)['name']}".lower() for i in ids(r["items"])]
+    assert sum(fits) >= 5 and fits[:sum(fits)] == [True] * sum(fits)
+    keys = {u["label"]: u["key"] for u in r["understood"]}
+    wider = ask(c, "blue velvet sofa under 200 cm", ignore=keys["Up to 200 cm wide"])
+    assert any((item(i)["width_cm"] or 0) > 200 for i in ids(wider["items"])) and len(wider["understood"]) == 3
+
+
+def test_search_units_ranges_and_exclusions(c):
+    for q, ok in {"coffee table between 90 and 120 cm wide": lambda p: 90 <= p["width_cm"] <= 120, "desk under 4 ft wide": lambda p: p["width_cm"] <= 122.5,
+                  "bookcase taller than 1.5 m": lambda p: p["height_cm"] >= 149, "dresser narrower than 80cm": lambda p: p["width_cm"] <= 80,
+                  "leather chair, not black": lambda p: p["colour_group"] != "black", "armchair but not Rivet": lambda p: p["brand"] != "Rivet"}.items():
+        got = ids(ask(c, q)["items"]); assert len(got) >= 3, q
+        for i in got: assert ok(item(i)), (q, item(i))
+
+
+def test_search_answers_questions(c):
+    assert re.search(r"\d+ to \d+ cm wide", ask(c, "How wide is the Andrews sofa?")["answer"])
+    assert ask(c, "does the Andrews sofa come in grey?")["answer"].startswith("Yes")
+    assert "do not list" in ask(c, "does the Andrews sofa come in pink?")["answer"]
+    n = ask(c, "how many green sofas do you have"); assert n["answer"] == "We list %d pieces that fit." % sum(p["type"] == "sofas" and p["colour_group"] == "green" for p in cat.items)
+    low = ask(c, "what is the lowest coffee table you have?"); h = [item(i)["height_cm"] for i in ids(low["items"])]; assert h == sorted(h) and h[0] >= 28
+    assert ask(c, "purple velvet desk under 60 cm wide")["note"] and ask(c, "floor lamp")["note"]
+
+
+def test_search_puts_likes_first_without_losing_relevance(c):
+    c.get("/api/meta"); q = "sofa"
+    plain = ask(c, q); assert not plain["can_personalise"] and plain["order"] == "match"
+    for i in [p["id"] for p in cat.items if p["type"] == "chairs" and p["material_group"] == "leather" and p["colour_group"] == "brown"][:5]: react(c, i)
+    mine = ask(c, q); assert mine["can_personalise"] and mine["order"] == "for_you"
+    leather = lambda r: sum(item(i)["material_group"] == "leather" for i in ids(r["items"])[:8])
+    assert leather(mine) > leather(plain) and all(item(i)["type"] == "sofas" for i in ids(mine["items"]))
+    assert ids(ask(c, q, order="match")["items"]) == ids(plain["items"])
+    # a request for the opposite of my taste is still answered as asked
+    blue = ask(c, "blue velvet sofa")["items"]; assert all(item(i)["colour_group"] == "blue" for i in ids(blue)[:8])
+
+
+def test_search_odd_input(c):
+    for q in ["?", "...", "a", "\u0641", "the the the", "sofa " * 90, "under 5 cm", "<script>", "100% (", "[a-z]+*"]:
+        r = c.post("/api/search", files={"text": (None, q)}); assert r.status_code == 200, q
+        assert len(set(ids(r.json()["items"]))) == len(r.json()["items"])
+    assert c.post("/api/search", files={"text": (None, " ")}).status_code == 400
+
+
+def test_explore_filters_and_unseen_type(c):
+    c.get("/api/meta"); i = of_type("chairs", 1, 13)[0]
+    react(c, of_type("tables", 1, 3)[0])
+    d = {x["key"]: ids(x["items"]) for x in c.get(f"/api/explore/{i}").json()["directions"]}
+    assert d["unseen"] and all(item(k)["type"] == "chairs" for k in d["unseen"])
+    r = c.get(f"/api/explore/{i}", params=dict(type="tables", width_max=100)).json()
+    got = [k for x in r["directions"] for k in ids(x["items"])]
+    assert r["center"]["id"] == i and got and all(item(k)["type"] == "tables" and item(k)["width_cm"] <= 100 for k in got)
+    assert c.get(f"/api/explore/{i}", params=dict(type="beds", material="glass")).json()["directions"] == []

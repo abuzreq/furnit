@@ -190,9 +190,12 @@ def similar(cat, profile, centre, count=4):
     return nearest(cat, centre, np.flatnonzero(mask), count, [])
 
 
-def explore(cat, profile, gp, centre, per, seen, shown_before, visitor):
-    """Up to four directions as (key, label, rows). Empty directions are left out."""
-    base = np.ones(cat.n, bool)
+def explore(cat, profile, gp, centre, per, seen, shown_before, visitor, wanted=None, any_type=False):
+    """Up to four directions as (key, label, rows). Empty directions are left out.
+
+    `wanted` is the mask of the visitor's filters. With `any_type` the filters name a type themselves.
+    """
+    base = np.ones(cat.n, bool) if wanted is None else wanted.copy()
     base[[centre, *seen, *profile.disliked]] = False
     used, out = list(seen), []
 
@@ -202,25 +205,36 @@ def explore(cat, profile, gp, centre, per, seen, shown_before, visitor):
             used.extend(rows)
             base[rows] = False
 
-    add("similar", "Looks similar", nearest(cat, centre, np.flatnonzero(base), per, used))
+    def like_centre(mask):
+        """Closest first. Across types, compare looks with the type taken out: a table that goes with this chair."""
+        pool = np.flatnonzero(mask)
+        same = cat.type[pool] == cat.type[centre]
+        if len(pool) and not same.any():
+            picker = Picker(cat, taken=[centre, *used])
+            picker.fill(pool[np.argsort(-(cat.feat[pool] @ cat.feat[centre]), kind="stable")], per)
+            return picker.rows
+        return nearest(cat, centre, pool, per, used)
+
+    add("similar", "Looks similar", like_centre(base))
     brand = cat.brand[centre]
     if brand:
-        add("brand", f"More from {brand}",
-            nearest(cat, centre, np.flatnonzero(base & (cat.brand == brand)), per, used))
+        add("brand", f"More from {brand}", like_centre(base & (cat.brand == brand)))
     if profile.has_likes:
-        mask = base & ~near_copies(cat, profile.liked)
-        pool = np.flatnonzero(mask)
+        pool = np.flatnonzero(base & ~near_copies(cat, profile.liked))
         picker = Picker(cat, taken=[centre, *used])
         picker.fill(pool[np.argsort(-gp.mean[pool], kind="stable")], per)
         add("likes", "Based on your likes", picker.rows)
     mask = base.copy()
     mask[list(shown_before)] = False
     mask[list(profile.reactions)] = False
+    if not any_type:
+        mask &= cat.type == cat.type[centre]        # something new, but still the kind of piece in the middle
     pool = np.flatnonzero(mask)
     if len(pool):
-        sims = cat.emb[pool] @ cat.emb[centre]
+        sims = cat.feat[pool] @ cat.feat[centre]
         unlike = pool[sims <= np.median(sims)]
+        typical = np.intersect1d(unlike, cat.central)
         picker = Picker(cat, taken=[centre, *used])
-        picker.fill(varied_order(cat, unlike, rng_for(visitor, centre)), per)
+        picker.fill(varied_order(cat, typical if len(typical) >= 4 * per else unlike, rng_for(visitor, centre)), per)
         add("unseen", "Not seen yet", picker.rows)
     return out
