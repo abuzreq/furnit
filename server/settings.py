@@ -1,0 +1,80 @@
+"""Every weight and setting in one place."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _path(name, default):
+    p = Path(os.environ.get(name) or default)
+    return p if p.is_absolute() else ROOT / p
+
+
+DATA = _path("FURNIT_DATA", ROOT / "data")
+# Synthetic data gets its own database, so made-up ids never reach the real one.
+DB = _path("FURNIT_DB", ROOT / "data" / "furnit.db" if DATA == ROOT / "data" else DATA / "furnit.db")
+WEB_DIST = ROOT / "web" / "dist"
+
+
+def _dotenv(name):
+    if name in os.environ:
+        return os.environ[name]
+    try:
+        for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == name:
+                return value.strip().strip("\"'")
+    except OSError:
+        pass
+    return ""
+
+
+LAB_KEY = _dotenv("LAB_KEY")
+
+# Kernel and fit (frozen during use)
+LINEAR_WEIGHT = 0.3
+MATERN_WEIGHT = 1.0
+LENGTH_SCALE_FACTOR = 0.6      # times median_distance
+PRIOR_MEAN = -0.3
+NOISE = 0.5
+MAX_RATED = 150
+
+# Evidence
+W_REACT = 1.0
+W_TAP = 1.0
+W_UNTAPPED_PER_GRID = 0.5
+W_TAPS_PER_GRID_MAX = 3.0
+W_GROUP = 2.0
+
+# Averaged rival
+RIVAL_DISLIKE = 0.5
+
+# Shop page
+PAGE_SIZE = 12
+SURPRISES = 2
+MAX_PER_TYPE = 4               # in "All"
+MAX_PER_LOOK = 3
+
+# Exercise
+GRID_SIZE = 8
+GRIDS = 3
+THOMPSON_DRAWS = 5
+GRID_MAX_PER_TYPE = 3
+SHORTLIST = 400
+CENTRAL_FRACTION = 0.25        # "new looks" come from the central part of each look group
+
+# Liked groups
+MAX_GROUPS = 4
+MIN_GROUP = 2
+GROUP_CUT = 0.85               # average-linkage distance, times median_distance
+GROUP_MATCH = 0.5              # overlap needed to show a correction's state on a group
+
+# Search and uploads
+SEARCH_RESULTS = 24
+MODEL_ID = "hf-hub:Marqo/marqo-ecommerce-embeddings-B"
+MODEL_RETRY_SECONDS = 30
+SEARCH_WAIT_SECONDS = 20
+TORCH_THREADS = 2
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+MAX_UPLOAD_PIXELS = 40_000_000
+MAX_TEXT = 500
