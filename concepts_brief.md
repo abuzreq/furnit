@@ -3,6 +3,10 @@
 * **Author:** Ahmed Abuzuraiq
 * **Date:** 2026-12-30
 
+* **Status:** Checkpoint 1 approved by the author on 2026-12-30.
+
+> **Untested claim.** The author chose to skip the offline test before interface design. Nobody has yet shown that the GP beats an averaged taste vector for mixed tastes, or that the image embeddings separate furniture styles. The specs, interface and video must treat both as open until the evaluation milestone reports. This approval also accepts the recommendations and proposed answers below. The host remains undecided until Checkpoint 3.
+
 ## Overview
 
 The demo learns one designer's personal furniture taste from what they pick, without asking them to name a style or fill in a questionnaire. It is part of a job application to Scour, a furniture search engine for designers, and is to be shared on 2026-12-31.
@@ -268,4 +272,4 @@ Written after the review, for the author to accept or change.
 | 3. Profile and dial | Clusters as image strips, then the map, traits and corrections | A correction and its undo visibly change the feed, and dial zero shows no surprises |
 | 4. Evidence and release | Comparison page, sample profile, credits | Credits are visible and the last good version is frozen before the link is shared |
 
-Stage 0 comes first because it holds the two results most likely to change the specs: whether the embeddings see style at all, and whether the claim holds.
+**Changed by the author:** Stage 0's embedding check and offline comparison were skipped. The embedding check moves to the data milestone and the comparison to the evaluation milestone. The original reasoning was: Stage 0 comes first because it holds the two results most likely to change the specs: whether the embeddings see style at all, and whether the claim holds.

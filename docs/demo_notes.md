@@ -20,4 +20,9 @@ Set by Ahmed on 2026-12-30:
 * Start from a pairwise Gaussian process over image embeddings, open to challenge.
 * Report honestly if the simple method ties for people with one consistent style.
 
-Everything else is a proposal in [concepts_brief.md](../concepts_brief.md).
+Checkpoint 1 approved on 2026-12-30: the approach, the stack (React, TypeScript, Vite, FastAPI, NumPy, SQLite) and the cut order in [concepts_brief.md](../concepts_brief.md). The host is still open.
+
+## Untested claims: do not state as fact
+
+* That the GP does better than an averaged taste vector for people with mixed tastes. Ahmed skipped the early test on 2026-12-30, so the evaluation milestone is the first evidence.
+* That the image embeddings separate furniture styles.
