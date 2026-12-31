@@ -30,3 +30,5 @@ Checkpoint 1 approved on 2026-12-30: the approach, the stack (React, TypeScript,
 ## Interface direction, 2026-12-30
 
 The first three layouts put the model on show, with a taste map and a live panel. Ahmed asked for a normal furniture shop instead, with the learning kept in the background, plus a radial explore mode. Details are in [interface_brief.md](designs/interface_brief.md). For the video: show what the system learned through the shop itself, and use the hidden panel only to compare the two models.
+
+Checkpoint 2 approved on 2026-12-30: the simpler shop, now called Furnit. Liking teaches the shop; saving builds a shortlist to compare and present to a client. Details are in [interface_brief.md](designs/interface_brief.md).

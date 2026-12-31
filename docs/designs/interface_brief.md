@@ -86,3 +86,33 @@ This replaces the three layouts above. Where this section and anything earlier d
 * **Uploaded photos:** use them for the search, then discard them. Limit file size and type.
 * **"More from this brand" needs a check.** ABO has a brand field, but many pieces are Amazon house brands. Count pieces per brand, and hide this direction when a brand has too few.
 * **Proposed new cut order:** phone version of Explore, filters other than type, combining a photo with words, the Saved page.
+
+## Checkpoint 2: approved by Ahmed on 2026-12-30, with these changes
+
+The simpler shop with Explore is the approved layout. Where this section and anything earlier differ, this section wins.
+
+**Decided by Ahmed**
+
+* The tool is called **Furnit**.
+* Like and dislike are icons (thumbs up and down).
+* No "New to you" labels on pieces.
+* "Your taste" is renamed **Liked**.
+* The shop callout reads "Not sure where to start?" and "Pick a few pieces so we can recommend more."
+* **Saving is separate from liking.** Saving is like adding to a shopping cart: it builds a collection to present to clients. Saved includes a side-by-side comparison.
+
+**Chosen while redrawing, open to change**
+
+* The "Familiar / A mix / More new" switch is removed, because Ahmed was unsure about it. The shop mixes in a few less familiar pieces without marking them. The server still records which ones they were, so the surprise like rate can be measured.
+* Explore's four directions are "Looks similar", "More from [brand]", "Based on your likes" and "Not seen yet".
+* The comparison holds up to three pieces: photo, type, material, colour, width, depth and height. There is no price, because the dataset has none.
+* "Present to client" opens a clean page with the compared pieces and no shop controls.
+
+**For the design doc to settle**
+
+* **Do saves teach the model?** Proposed: no. A piece saved for a client may not be the designer's own taste, and the profile is meant to be personal. This changes the build brief, which counts saves as a signal, and the save row in `preference_research.md`.
+* **One collection or several?** Proposed: one for the demo. It is a shortlist, not a client profile, so "no client projects" still holds.
+* **Undoing a dislike.** Disliked pieces fade, then stop being recommended. They need a way back, such as a short list on the Liked page.
+* **Sharing the client page.** Proposed: show it on the designer's own screen only. A link for clients would need access control.
+* **Missing details.** ABO does not fill every field for every piece, so the comparison must handle blanks.
+
+**Proposed cut order:** phone version of Explore, filters other than type, combining a photo with words, the client page. Saved and its comparison are no longer on the cut list.
