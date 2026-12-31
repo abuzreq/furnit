@@ -60,9 +60,8 @@ There is also a practical limit. A new visitor has no history, and will give per
 
 ## Open Questions
 
-* **How does the exercise choose its pieces?** The earlier concept used two or three grids of eight, then six to eight adaptive pairs. The approved layout shows three grids and no pairs. Either the later grids adapt, or pairs return. *To be decided in the Technical Plan.*
 * **What does a click in Explore teach?** People also click from curiosity, so it is weak evidence at best. *Technical Plan.*
-* **Which image and text model?** It must fit the host's memory and answer a search within the target. *Technical Plan.*
+* **Which image and text model?** It must fit the host's memory and answer a search within the target. *Technical Plan, choice 2.*
 * **Which host?** Checkpoint 3. The live search model needs more memory than first planned.
 
 ## Critical User Journeys
@@ -132,6 +131,7 @@ There is also a practical limit. A new visitor has no history, and will give per
 | Simple rival | One averaged taste vector, given the same recorded answers |
 | Source of truth | An ordered list of each visitor's actions. The taste profile is always computed from it, so undo and corrections are entries in the list, not edits to the past |
 | Saves | Kept in a separate table that the taste model never reads |
+| Exercise | Three grids of eight that adapt. Tap only, with no either-or questions |
 
 ### How the parts fit together
 
@@ -154,38 +154,79 @@ While the demo runs
                           (no scores, embeddings or settings)
 ```
 
+### The exercise: "Not sure where to start?"
+
+Decided by the author on 2026-12-30: three grids that adapt, tap only. (Options B, one grid then six pairs, and C, two grids then a screen of pairs, were rejected by the author. They move to Alternatives Considered.)
+
+**Grid 1** is the same for everyone and is prepared before the demo runs. The catalogue is divided into groups of similar looks, and eight pieces are taken from eight different groups. A person checks the set by eye.
+
+**Grids 2 and 3** are chosen when the visitor presses Next:
+
+* **Five "follow" places.** The taste model is unsure after so few answers, so several versions of the visitor's taste fit what they tapped. The server draws five of these versions at random and takes the best piece from each. This is Thompson sampling. If the visitor has two tastes, different draws can land on different ones.
+* **Three "new look" places.** Each is a piece as unlike as possible to everything already shown. This gives a second taste a chance to appear.
+* **Rules for every grid:** no repeats, no near-copies of a piece already shown, and at most three pieces of one furniture type.
+
+**What the taps mean to the model**
+
+| Visitor's action | Evidence |
+|---|---|
+| Taps a piece | That piece beats the neutral piece |
+| Leaves a piece untapped | Weak evidence that the neutral piece beats it. All untapped pieces in one grid share a single small weight |
+| Taps nothing on a grid | Only the weak evidence above. The next grid shows eight new looks |
+| Taps nearly everything | The total weight of one grid is capped, so it cannot drown out later likes |
+| Leaves part-way | Finished grids count. The unfinished grid does not |
+
+The split of five and three, the weights and the cap are starting values. They are set on simulated shoppers before the demo runs, then frozen.
+
+**What this choice costs**
+
+* **The model gets no direct comparisons from the exercise.** Taps and likes both say "better than neutral" or "worse than neutral". The mathematics is unchanged, but in practice the pairwise model now behaves like a yes-or-no model of taste. The video should not present "pairwise" as the main idea unless some other action supplies comparisons.
+* **EUBO is no longer used.** It chooses pairs, and there are no pairs. Thompson sampling, the other method the author proposed, takes over.
+* **Strength of liking is not captured.** Someone who loves one tapped piece and merely accepts another looks the same to the model.
+
 ### Open choices, in the order they will be decided
 
-1. Exercise format (below).
-2. Image and text model.
+1. ~~Exercise format~~: decided, above.
+2. **Image and text model** (below).
 3. What a click in Explore teaches.
 4. How surprises are mixed into the Shop.
 5. How Liked groups pieces, and what "more like this" does.
 6. Host.
 
-### Choice 1: the format of "Not sure where to start?"
+### Choice 2: the image and text model
 
-The first screen is the same in every option: a grid of eight pieces of varied looks, where the visitor taps any number, including none. The options differ after that.
+One model must turn photos and words into comparable lists of numbers (embeddings). Taste learning, search, "looks similar" and Explore all depend on it. It also runs live on the server, because photos and descriptions arrive while people shop.
 
-**Option A. Three grids that adapt**
+Measured on the author's laptop on 2026-12-30, processor only, limited to 2 threads, using untrained copies. This shows speed and memory. **It says nothing about quality.** A rented server may be slower.
 
-* **How it works:** the second and third grids are chosen from earlier taps. Some pieces sit near what was tapped, to sharpen the picture. Others come from looks not shown yet, so a second taste has a chance to appear.
-* **For:** matches the approved layout with no new screen. Shows 24 pieces. One action to learn: tap what you like.
-* **Against:** taps say "yes" or "not tapped", and "not tapped" is weak evidence. The visitor never chooses between two pieces they like. EUBO, the method proposed for choosing pairs, does not fit a grid with many taps, so a simpler rule is needed.
-* **Fails when:** the visitor taps nearly everything, or nothing.
+| Model | Licence | One photo | One description | Memory for the whole process | Download |
+|---|---|---|---|---|---|
+| CLIP ViT-B/32 (LAION) | MIT | 0.12 s | 0.07 s | 1.0 GB | None: already on the laptop, and loads offline |
+| Marqo Ecommerce B | Apache 2.0 | 0.32 s | 0.13 s | 1.2 GB | 0.8 GB |
+| SigLIP 2 B/16 | Apache 2.0 | 0.31 s | 0.13 s | 1.9 GB | 1.5 GB |
+| MobileCLIP S2 | Apple's own model licence | 0.20 s | 0.07 s | 0.8 GB | 0.4 GB |
 
-**Option B. One grid, then six pairs**
+The Marqo row was measured on ViT-B-16-SigLIP, which has the same number of parameters. All of them meet the 2 s search target on this laptop. SigLIP 2 is set aside for its memory, and MobileCLIP for its licence. Either can be brought back.
 
-* **How it works:** after the first grid, six screens each show two pieces of the same furniture type: "Which would you rather live with?", with "Neither". Each pair is chosen from all earlier answers using EUBO. Two of the six test looks not shown yet.
-* **For:** each answer is a direct comparison, which is what the taste model is built for. Shows active learning most clearly on camera, one question at a time.
-* **Against:** seven screens, so approved Goal 2 (at most three) must change. Needs a pair screen, which was drawn in the first round and then dropped. Closer to the quiz feeling the author wants to avoid. Shows at most 20 pieces.
-* **Fails when:** the visitor gets bored part-way, or keeps answering "Neither".
+**Option A. CLIP ViT-B/32**
 
-**Option C. Two grids, then one screen of pairs**
+* **How it works:** a general model trained on web images and captions, used as it is.
+* **For:** the smallest and fastest of the usable models, and no download. Widely used, so easy to explain.
+* **Against:** it reads photos in coarse patches, so fine detail such as cane or carving may be lost. It was not trained for products.
+* **Fails when:** two pieces differ only in fine detail, or a description is very specific.
 
-* **How it works:** the second grid adapts as in option A. The third screen shows four pairs together, each of one furniture type. The visitor picks one from each pair or skips it. EUBO chooses the pairs from both grids.
-* **For:** stays within three screens. Combines broad taps with four direct comparisons. Shows up to 24 pieces.
-* **Against:** two kinds of action to explain. All four pairs are chosen at once, so the second pair cannot learn from the first. Needs one new screen, and it is a long scroll on a phone. Most building work of the three.
-* **Fails when:** visitors treat the pairs screen as another grid and wonder why they can pick only one of two.
+**Option B. Marqo Ecommerce B**
+
+* **How it works:** a SigLIP model trained further on shopping data.
+* **For:** its makers report that it finds the right Amazon product from a description more often than the SigLIP model of the same size: 80% against 65% within the first ten results.
+* **Against:** those figures come from the makers. Its training data may include Amazon products like ours. It was trained to match products to their titles, which may favour what a piece *is* over how it *looks*, and taste depends on looks. Nearly three times slower on photos than option A.
+* **Fails when:** it groups pieces by type and brand wording, not by style.
+
+**Option C. Test both, then keep one**
+
+* **How it works:** prepare the catalogue with both models during the data milestone. Score each on whether a piece's nearest neighbours *of a different furniture type* share its seller style label, using half of the labelled pieces. The other half is kept for the final evaluation. If the scores are within an agreed margin, keep the smaller model.
+* **For:** replaces a guess with evidence, and also answers the untested question of whether embeddings see style at all. Gives the video a real result.
+* **Against:** needs the 0.8 GB download and extra build time. Seller labels are few and noisy, so the result may be too close to call.
+* **Fails when:** neither model beats chance, which would leave the choice open and weaken the whole approach.
 
 **Status:** awaiting the author's decision.
