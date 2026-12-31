@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { photoProblem, useMedia } from '../util';
-import { Camera, SearchIcon } from './Icons';
+import { useChosen } from '../state/useChosen';
+import { Camera, Close, SearchIcon } from './Icons';
 
 /** Start a search with a photo, from the button, a drop or a paste. */
 export function usePhotoSearch() {
@@ -92,17 +93,43 @@ export function Header() {
   const location = useLocation();
   const [params] = useSearchParams();
   const narrow = useMedia('(max-width: 759px)');
+  // In the shop, a piece being matched sits in the search bar and stays while categories and filters change.
+  const pieceId = location.pathname === '/' ? params.get('piece') ?? '' : '';
+  const chosen = useChosen(pieceId);
 
   useEffect(() => setText(''), [location.pathname]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim()) navigate(`/search?q=${encodeURIComponent(text.trim())}`);
+    if (!text.trim()) return;
+    let q = text.trim();
+    if (pieceId) {
+      // Chosen filters join the words, where the search shows them as labels that can be removed.
+      const type = meta?.types.find((t) => t.id === params.get('type'))?.label.replace(/ and .*/, '').replace('Storage', 'Storage furniture').toLowerCase();
+      const width = params.get('width_max');
+      const extra = [type, params.get('material'), params.get('colour'), params.get('brand') && `by ${params.get('brand')}`, width && `under ${width} cm wide`];
+      q = [q, ...extra.filter((w) => w && !q.toLowerCase().includes(w.toLowerCase().replace(/s$/, '')))].join(', ');
+    }
+    const next = new URLSearchParams({ q });
+    if (pieceId) next.set('piece', pieceId);
+    navigate(`/search?${next}`);
   };
 
   // On a piece page the piece sets the active category through history state.
   const active =
     location.pathname === '/' ? params.get('type') ?? '' : location.pathname.startsWith('/piece/') ? location.state?.type : null;
+
+  const letGo = () => {
+    const next = new URLSearchParams(params);
+    next.delete('piece');
+    navigate(`/?${next}`);
+  };
+  const category = (type: string) => {
+    const next = new URLSearchParams();
+    if (type) next.set('type', type);
+    if (pieceId) next.set('piece', pieceId);
+    return `/${next.size ? `?${next}` : ''}`;
+  };
 
   return (
     <header className="header">
@@ -110,11 +137,23 @@ export function Header() {
         <Link to="/" className="logo">Furnit</Link>
         <form className="searchbar" role="search" onSubmit={submit}>
           <SearchIcon />
+          {pieceId && (
+            <span className="chosen">
+              {chosen && (
+                <Link to={`/piece/${encodeURIComponent(pieceId)}`} aria-label={`Matching ${chosen.name}`}>
+                  <img src={chosen.img} alt="" />
+                </Link>
+              )}
+              <button type="button" aria-label="Stop matching this piece" onClick={letGo}>
+                <Close size={16} />
+              </button>
+            </span>
+          )}
           <input
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={narrow ? 'Describe a piece' : 'Describe what you’re looking for'}
+            placeholder={pieceId ? (narrow ? 'Add words' : 'Add words, such as low walnut table') : narrow ? 'Describe a piece' : 'Describe what you’re looking for'}
             aria-label="Describe what you’re looking for"
           />
           <PhotoButton className="photo-btn" />
@@ -127,7 +166,7 @@ export function Header() {
       </div>
       <nav className="categories" aria-label="Categories">
         {[{ id: '', label: 'All' }, ...(meta?.types.filter((t) => t.count > 0) ?? [])].map((t) => (
-          <Link key={t.id} to={t.id ? `/?type=${t.id}` : '/'} className={active === t.id ? 'active' : ''} aria-current={active === t.id ? 'page' : undefined}>
+          <Link key={t.id} to={category(t.id)} className={active === t.id ? 'active' : ''} aria-current={active === t.id ? 'page' : undefined}>
             {t.label}
           </Link>
         ))}

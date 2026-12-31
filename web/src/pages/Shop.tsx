@@ -6,11 +6,12 @@ import { FILTER_KEYS, filterQuery, PieceFilters } from '../components/Filters';
 import { Grid, SkeletonGrid } from '../components/PieceCard';
 import { feedCache, type FeedView } from '../state/cache';
 import { useStore } from '../state/store';
+import { useChosen } from '../state/useChosen';
 import { useTitle } from '../util';
 
 const PAGE = 12;
 
-function Feed({ query }: { query: string }) {
+function Feed({ query, matching }: { query: string; matching: boolean }) {
   const location = useLocation();
   const action = useNavigationType();
   const { ingest, tasteVersion } = useStore();
@@ -84,7 +85,7 @@ function Feed({ query }: { query: string }) {
       )}
       {view.items.length > 0 && <Grid cards={view.items.slice(0, PAGE)} />}
       {!view.items.length && view.hasMore && !error && <SkeletonGrid count={PAGE} />}
-      {(view.items.length > 0 || empty) && (
+      {!matching && (view.items.length > 0 || empty) && (
         <div className="callout">
           <div>
             <h2>Not sure where to start?</h2>
@@ -109,7 +110,10 @@ export default function Shop() {
   const type = params.get('type');
   useTitle(meta?.types.find((t) => t.id === type)?.label ?? '');
 
-  const query = filterQuery(params);
+  const pieceId = params.get('piece') ?? '';
+  const chosen = useChosen(pieceId);
+  const filters = filterQuery(params);
+  const query = pieceId ? `${filters}&piece=${encodeURIComponent(pieceId)}` : filters;
   const pick = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -120,16 +124,23 @@ export default function Shop() {
 
   return (
     <main className="page shop">
-      <h1 className="sr-only">Shop</h1>
+      {pieceId ? (
+        <div>
+          <h1 className="matching">{chosen ? `To go with ${chosen.name}` : 'Pieces that go together'}</h1>
+          <p className="muted">Closest in look first. Choose a category or filter for what you need.</p>
+        </div>
+      ) : (
+        <h1 className="sr-only">Shop</h1>
+      )}
       <div className="filters">
         <PieceFilters params={params} onPick={pick} />
         {filtered && (
-          <Link to={type ? `/?type=${type}` : '/'} state={{ keepScroll: true }} className="text-btn">
+          <Link to={`/?${new URLSearchParams({ ...(type && { type }), ...(pieceId && { piece: pieceId }) })}`} state={{ keepScroll: true }} className="text-btn">
             Clear filters
           </Link>
         )}
       </div>
-      <Feed key={location.key} query={query} />
+      <Feed key={location.key} query={query} matching={!!pieceId} />
     </main>
   );
 }

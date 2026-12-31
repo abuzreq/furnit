@@ -148,6 +148,20 @@ def feed_page(cat, profile, gp, mask, shown, all_types, feed, page):
     return out, len(everything) > len(out)
 
 
+def pair_page(cat, profile, piece, mask, shown, all_types):
+    """Like feed_page, but around a chosen piece: the closest looks first, no surprises.
+
+    With no type chosen, the piece's own type is left out: the visitor has that one already."""
+    mask = mask.copy()
+    mask[[piece, *shown, *profile.disliked]] = False
+    if all_types:
+        mask &= cat.type != cat.type[piece]
+    pool = np.flatnonzero(mask)
+    picker = Picker(cat, S.MAX_PER_TYPE if all_types else None, taken=[piece])
+    picker.fill(pool[np.argsort(-(cat.look_emb[pool] @ cat.look_emb[piece]), kind="stable")], S.PAGE_SIZE)
+    return [(i, "pair") for i in picker.rows], len(pool) > len(picker.rows)
+
+
 def grid(cat, profile, gp, shown, session, step):
     """Grid 2 or 3 of the exercise. `shown` are rows already shown in this session."""
     rng = rng_for(session, step)

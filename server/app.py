@@ -154,8 +154,9 @@ def meta(request: Request):
 @app.get("/api/feed")
 def feed(request: Request, type: Optional[str] = None, material: Optional[str] = None,
          colour: Optional[str] = None, brand: Optional[str] = None, width_max: Optional[float] = None,
-         feed: Optional[str] = None):
+         feed: Optional[str] = None, piece: Optional[str] = None):
     visitor = request.state.visitor
+    chosen = row_of(piece) if piece else None
     if not feed or not re.fullmatch(r"[0-9a-zA-Z_-]{4,40}", feed):
         feed = secrets.token_hex(8)
     with _feed_locks[hash(visitor) % len(_feed_locks)]:
@@ -163,8 +164,11 @@ def feed(request: Request, type: Optional[str] = None, material: Optional[str] =
         before = store.shown(visitor, feed)
         shown = {cat.index[p] for p in before if p in cat.index}
         mask = cat.mask(type, material, colour, brand, width_max)
-        gp = st.gp if st.profile.has_likes else None
-        page, more = choose.feed_page(cat, st.profile, gp, mask, shown, not type, feed, len(before))
+        if chosen is not None:
+            page, more = choose.pair_page(cat, st.profile, chosen, mask, shown, not type)
+        else:
+            gp = st.gp if st.profile.has_likes else None
+            page, more = choose.feed_page(cat, st.profile, gp, mask, shown, not type, feed, len(before))
         store.add_impressions(visitor, feed, len(before), [(cat.items[i]["id"], slot) for i, slot in page])
     return {"feed": feed, "items": st.cards([i for i, _ in page]), "has_more": bool(more)}
 

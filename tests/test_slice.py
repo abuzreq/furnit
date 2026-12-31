@@ -355,3 +355,14 @@ def test_search_from_a_chosen_piece(c):
         assert {item(i)["type"] for i in ids(go(word).json()["items"])} == {kind}, word
     from server.find import without_pairing_words as w
     assert w("table in matte black that looks like this") == "table in matte black" and w("low walnut table") == "low walnut table"
+
+
+def test_shop_around_a_chosen_piece(c):
+    sofa = next(it for it in cat.items if it["type"] == "sofas" and it["colour_group"] == "blue")
+    get = lambda **kw: c.get("/api/feed", params={"piece": sofa["id"], **kw}).json()
+    first = get(); second = get(feed=first["feed"])
+    assert len(first["items"]) == 12 and not set(ids(first["items"])) & set(ids(second["items"]))
+    assert len({item(i)["type"] for i in ids(first["items"])}) >= 3 and all(item(i)["type"] != "sofas" for i in ids(first["items"]))
+    tables = get(type="tables", width_max=80); assert all(item(i)["type"] == "tables" and item(i)["width_cm"] <= 80 for i in ids(tables["items"]))
+    v = cat.look_emb @ cat.look_emb[cat.index[sofa["id"]]]; got = [v[cat.index[i]] for i in ids(tables["items"])]; assert got == sorted(got, reverse=True)
+    assert all(item(i)["type"] == "sofas" for i in ids(get(type="sofas")["items"])) and c.get("/api/feed?piece=nope").status_code == 404

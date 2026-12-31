@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
-import type { Detail, Order, SearchResult } from '../api/types';
+import type { Order, SearchResult } from '../api/types';
 import { Empty, Failed } from '../components/Empty';
 import { Close } from '../components/Icons';
 import { PhotoButton } from '../components/Layout';
 import { Grid, SkeletonGrid } from '../components/PieceCard';
 import { searchCache } from '../state/cache';
 import { useStore } from '../state/store';
+import { useChosen } from '../state/useChosen';
 import { capital, useTitle } from '../util';
 
 const EXAMPLES = ['blue velvet sofa under 200 cm', 'How wide is the Andrews sofa?', 'something calm and sculptural'];
@@ -26,7 +27,7 @@ export default function Search() {
   const action = useNavigationType();
   const { ingest } = useStore();
   const pieceId = location.state?.photo ? '' : params.get('piece') ?? '';
-  const [chosen, setChosen] = useState<Detail | null>(null);
+  const chosen = useChosen(pieceId);
   const q = (params.get('q') ?? '').trim();
   // Next to a chosen piece the closest look comes first; otherwise what you may like does.
   const usual: Order = pieceId ? 'match' : 'for_you';
@@ -42,16 +43,6 @@ export default function Search() {
   useTitle('Search');
 
   useEffect(() => setDraft(q), [q, location.key]);
-
-  useEffect(() => {
-    setChosen(null);
-    if (!pieceId) return;
-    let live = true;
-    api.piece(pieceId).then((d) => live && setChosen(d.piece), () => {});
-    return () => {
-      live = false;
-    };
-  }, [pieceId]);
 
   useEffect(() => {
     if (!photo) return setPreview('');

@@ -144,7 +144,8 @@ Added by whoever builds each part: what, alternatives, why.
 | What | Alternatives | Why |
 |---|---|---|
 | Ahmed: keep one general taste. The type part stays built and switched off | Switch it on | Settles the open question in the fourth round |
-| Ahmed: search from a chosen piece, on the piece page ("Find pieces to go with it") | Only Explore; upload the piece's photo by hand | Designers furnish rooms, not single pieces |
+| Ahmed: search from a chosen piece. One button on the piece page returns to the shop with the piece held in the search bar; categories and filters narrow it | A section with its own buttons on the piece page (built first, replaced); only Explore; upload the photo by hand | Designers furnish rooms, not single pieces, and the shop's filters are already familiar |
+| With no category chosen, the piece's own type is left out and no surprises are mixed in | Include every type | Someone matching a sofa already has the sofa |
 | The chosen piece leads the results; words narrow them. Phrases such as "that go with this couch" are ignored | Search the phrase as text | The piece already says it |
 | Next to a chosen piece, the closest look comes first. "You may like first" is one tap away | Likes first, as elsewhere | The request is about the piece, not the person |
 | Looks are compared with the furniture type's average removed | Raw photos; taste features | All about equal. See [pairing.md](../eval/pairing.md) |

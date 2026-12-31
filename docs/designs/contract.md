@@ -42,7 +42,7 @@ type Counts = { liked: number; saved: number }
 | Method and path | Request | Response |
 |---|---|---|
 | GET `/api/meta` | | `{ types: {id,label,count}[], filters: {materials: string[], colours: string[], brands: {name,count}[], width: {min,max}}, counts: Counts }` |
-| GET `/api/feed` | `type?, material?, colour?, brand?, width_max?, feed?` | `{ feed: string, items: Card[] (12), has_more: boolean }`. Pass `feed` back for the next page. Every page uses the newest likes and never repeats a piece within one feed |
+| GET `/api/feed` | `type?, material?, colour?, brand?, width_max?, feed?, piece?` (`piece`: sort by closest look to this piece; without `type`, its own type is left out) | `{ feed: string, items: Card[] (12), has_more: boolean }`. Pass `feed` back for the next page. Every page uses the newest likes and never repeats a piece within one feed |
 | GET `/api/pieces/{id}` | | `{ piece: Detail, similar: Card[] (4) }` |
 | POST `/api/react` | `{ id, value: 1 \| 0 \| -1 }` | `{ counts }` |
 | POST `/api/undo` | | `{ undone: boolean, counts }`. Removes the latest like, dislike, group correction or finished grid |
