@@ -64,11 +64,13 @@ class Profile:
                 self.signed.append([(-1, untapped[i])])
 
 
-def kernel(a, b, length):
+def kernel(a, b, length, kinds_a=None, kinds_b=None):
+    """How far liking `a` says something about `b`: by look, and less so across furniture types."""
     dot = a @ b.T
     na, nb = (a * a).sum(1)[:, None], (b * b).sum(1)[None, :]
     d = np.sqrt(np.maximum(na + nb - 2 * dot, 0.0)) * (np.sqrt(5.0) / length)
-    return S.LINEAR_WEIGHT * dot + S.MATERN_WEIGHT * (1 + d + d * d / 3) * np.exp(-d)
+    k = S.LINEAR_WEIGHT * dot + S.MATERN_WEIGHT * (1 + d + d * d / 3) * np.exp(-d)
+    return k if kinds_a is None or S.SHARED == 1 else k * (S.SHARED + (1 - S.SHARED) * (kinds_a @ kinds_b.T))
 
 
 def laplace(K, evidence):
@@ -127,6 +129,7 @@ class GP:
 
     def __init__(self, cat, profile):
         points = [cat.feat[i] for i in profile.rated]
+        kinds = [cat.kinds[i] for i in profile.rated]
         evidence = []
         for row, signs in enumerate(profile.signed):
             for sign, weight in signs:
@@ -134,6 +137,7 @@ class GP:
         for rows, value in profile.groups:
             centre = cat.feat[list(rows)].mean(0)
             points.append(centre / (np.linalg.norm(centre) or 1.0))
+            kinds.append(cat.kinds[list(rows)].mean(0))       # a mixed group belongs partly to each type
             row = len(points) - 1
             evidence.append((row, NEUTRAL, S.W_GROUP) if value > 0 else (NEUTRAL, row, S.W_GROUP))
 
@@ -145,9 +149,9 @@ class GP:
             self.mean = np.full(cat.n, S.PRIOR_MEAN)
             self.var = prior_var
             return
-        self.X = np.array(points)
-        alpha, self.B = laplace(kernel(self.X, self.X, self.length), evidence)
-        self.Ks = kernel(cat.feat, self.X, self.length)
+        self.X, kinds = np.array(points), np.array(kinds)
+        alpha, self.B = laplace(kernel(self.X, self.X, self.length, kinds, kinds), evidence)
+        self.Ks = kernel(cat.feat, self.X, self.length, cat.kinds, kinds)
         self.mean = S.PRIOR_MEAN + self.Ks @ alpha
         self.var = np.maximum(prior_var - np.einsum("ij,ij->i", self.Ks @ self.B, self.Ks), 1e-9)
 
@@ -156,12 +160,15 @@ class GP:
         """Plausible appeal: best guess plus uncertainty."""
         return self.mean + np.sqrt(self.var)
 
+    def joint(self, rows):
+        """Covariance of the appeal of these pieces, after the answers so far."""
+        f, kinds = self.cat.feat[rows], self.cat.kinds[rows]
+        cov = kernel(f, f, self.length, kinds, kinds)
+        return cov if self.X is None else cov - self.Ks[rows] @ self.B @ self.Ks[rows].T
+
     def sample(self, rows, draws, rng):
         """Joint posterior samples over a shortlist: (draws, len(rows))."""
-        f = self.cat.feat[rows]
-        cov = kernel(f, f, self.length)
-        if self.X is not None:
-            cov = cov - self.Ks[rows] @ self.B @ self.Ks[rows].T
+        cov = self.joint(rows)
         vals, vecs = np.linalg.eigh((cov + cov.T) / 2)
         root = vecs * np.sqrt(np.maximum(vals, 0.0))
         return self.mean[rows] + rng.standard_normal((draws, len(rows))) @ root.T

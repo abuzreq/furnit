@@ -36,6 +36,7 @@ class Catalogue:
         self.first_grid = [self.index[i] for i in first if i in self.index][:S.GRID_SIZE]
 
         self.type = np.array([it["type"] for it in self.items])
+        self.kinds = (self.type[:, None] == np.unique(self.type)[None]).astype(float)     # one column per type
         self.variant = [it.get("variant_group") or it["id"] for it in self.items]
         self.material = np.array([it.get("material_group") or "" for it in self.items])
         self.colour = np.array([it.get("colour_group") or "" for it in self.items])

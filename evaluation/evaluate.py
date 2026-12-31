@@ -32,7 +32,7 @@ def subset(cat, rows):
     c.items = [cat.items[i] for i in rows]
     c.index = {p["id"]: k for k, p in enumerate(c.items)}
     c.variant = [cat.variant[i] for i in rows]
-    for f in ("feat", "emb", "look", "type", "brand"):
+    for f in ("feat", "emb", "look", "type", "brand", "kinds"):
         setattr(c, f, getattr(cat, f)[rows])
     c.central = np.flatnonzero(np.isin(rows, cat.central))
     return c

@@ -34,6 +34,7 @@ LAB_KEY = _dotenv("LAB_KEY")
 # Kernel and fit (frozen during use)
 LINEAR_WEIGHT = 0.1
 MATERN_WEIGHT = 1.0
+SHARED = 1.0                   # how much of a like counts for other furniture types; 1 means one taste for all
 LENGTH_SCALE_FACTOR = 0.45     # times median_distance; both chosen on the tuning half
 PRIOR_MEAN = -0.3
 NOISE = 0.5

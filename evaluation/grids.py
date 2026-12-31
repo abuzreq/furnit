@@ -54,10 +54,7 @@ def teach_most(cat, gp, pool, count, picker, rng):
     rest = np.setdiff1d(np.intersect1d(pool, cat.central), near)
     rows = np.unique(np.concatenate([near, rng.permutation(rest)[:POOL - len(near)], np.array(picker.rows, int)]))
     where = {int(r): k for k, r in enumerate(rows)}
-    f = cat.feat[rows]
-    C = taste.kernel(f, f, gp.length)
-    if gp.X is not None:
-        C = C - gp.Ks[rows] @ gp.B @ gp.Ks[rows].T
+    C = gp.joint(rows)
     C = np.repeat(C[None], PLAUSIBLE, 0).astype(np.float32)
     mu = np.repeat(gp.mean[rows][None], PLAUSIBLE, 0).astype(np.float32)
     each = np.arange(PLAUSIBLE)
@@ -93,10 +90,7 @@ def teach_most(cat, gp, pool, count, picker, rng):
 def least_sure(cat, gp, pool, count, picker, rng):
     """Add the pieces whose answers would cut the model's uncertainty over the whole shop most, judged together."""
     sample = np.unique(np.concatenate([rng.permutation(pool)[:500], np.array(picker.rows, int)]))
-    f = cat.feat[sample]
-    C = taste.kernel(f, f, gp.length)
-    if gp.X is not None:
-        C = C - gp.Ks[sample] @ gp.B @ gp.Ks[sample].T
+    C = gp.joint(sample)
     noise = 1 / _push(0.0, S.W_TAP)[1]
 
     def answer(k):
