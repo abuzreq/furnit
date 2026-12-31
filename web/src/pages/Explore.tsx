@@ -138,7 +138,7 @@ function Stage({ data, onPick, narrow, onClear }: StageProps) {
   };
 
   return (
-    <div ref={ref} className={moving ? 'stage moving' : 'stage'} style={{ height: caption + 130 }}>
+    <div ref={ref} className={moving ? 'stage moving' : 'stage'} style={{ minHeight: caption + 130, paddingTop: caption }}>
       {width > 0 && (
         <>
           <div aria-hidden="true" className="orbit" style={{ top: cy, width: narrow ? 330 * sx : 940 * sx, height: narrow ? 470 : 560 * sy }} />
@@ -188,7 +188,7 @@ function Stage({ data, onPick, narrow, onClear }: StageProps) {
               <button type="button" className="pill" onClick={onClear}>Clear filters</button>
             </div>
           )}
-          <div className="caption" style={{ top: caption }}>
+          <div className="caption">
             <div>
               <h1 tabIndex={-1} id="centre-name">{center.name}</h1>
               <div className="muted">{summary(center)}</div>
