@@ -4,7 +4,7 @@
 * **Status:** Draft
 * **Date:** 2026-12-30
 
-Section status: Overview, Goals and Journeys are drafted and await approval. The other sections are not written yet.
+Section status: Overview, Goals and Journeys were approved by the author on 2026-12-30. The Technical Plan is in progress. The other sections are not written yet.
 
 ---
 
@@ -114,3 +114,78 @@ There is also a practical limit. A new visitor has no history, and will give per
 * **Given** the author, using a hidden panel that visitors cannot find by accident.
 * **When** they switch between the main model and the simple average.
 * **Then** both rank the same catalogue from the same answers, side by side. The panel is labelled as an illustration, and points to the evaluation for evidence.
+
+## Technical Plan
+
+*In progress. "Settled" lists what the author has already decided. Each open choice is put to the author in turn, and the rest of the plan is written from the answers.*
+
+### Settled
+
+| Part | Decision |
+|---|---|
+| Front end | React and TypeScript, built with Vite. It draws screens and calls the server. It holds no learning or ranking logic |
+| Server | Python with FastAPI, in one container that also serves the built front end |
+| Storage | SQLite for actions and saved pieces. The catalogue and its image embeddings are plain files loaded into memory at start |
+| Catalogue | ABO, furniture only, about 4,700 pieces |
+| Taste model | A pairwise Gaussian process over image embeddings, written in NumPy. Every piece has an unknown appeal score, similar-looking pieces have similar scores, and each answer says one score is higher than another. An imaginary neutral piece fixed at zero gives "like" and "none of these" a meaning |
+| Model settings | Chosen once, before the demo runs, on simulated shoppers. Never re-tuned from one visitor's few answers |
+| Simple rival | One averaged taste vector, given the same recorded answers |
+| Source of truth | An ordered list of each visitor's actions. The taste profile is always computed from it, so undo and corrections are entries in the list, not edits to the past |
+| Saves | Kept in a separate table that the taste model never reads |
+
+### How the parts fit together
+
+```text
+Before the demo runs, once, on the laptop
+  ABO listings + photos -> keep furniture -> remove repeats -> image embeddings -> catalogue files
+
+While the demo runs
+  Browser (React)
+     |  like, dislike, exercise answers        |  save, remove       |  words, photo
+     v                                         v                     v
+  FastAPI server
+     action list (SQLite)                saved list (SQLite)    image and text model
+          |                                    |                     |
+     taste model  <- catalogue files           |                 nearest pieces
+          |                                    |                     |
+     choose what to show                  compare, client page       |
+          |                                                          |
+          +-------------> piece details and photos only <------------+
+                          (no scores, embeddings or settings)
+```
+
+### Open choices, in the order they will be decided
+
+1. Exercise format (below).
+2. Image and text model.
+3. What a click in Explore teaches.
+4. How surprises are mixed into the Shop.
+5. How Liked groups pieces, and what "more like this" does.
+6. Host.
+
+### Choice 1: the format of "Not sure where to start?"
+
+The first screen is the same in every option: a grid of eight pieces of varied looks, where the visitor taps any number, including none. The options differ after that.
+
+**Option A. Three grids that adapt**
+
+* **How it works:** the second and third grids are chosen from earlier taps. Some pieces sit near what was tapped, to sharpen the picture. Others come from looks not shown yet, so a second taste has a chance to appear.
+* **For:** matches the approved layout with no new screen. Shows 24 pieces. One action to learn: tap what you like.
+* **Against:** taps say "yes" or "not tapped", and "not tapped" is weak evidence. The visitor never chooses between two pieces they like. EUBO, the method proposed for choosing pairs, does not fit a grid with many taps, so a simpler rule is needed.
+* **Fails when:** the visitor taps nearly everything, or nothing.
+
+**Option B. One grid, then six pairs**
+
+* **How it works:** after the first grid, six screens each show two pieces of the same furniture type: "Which would you rather live with?", with "Neither". Each pair is chosen from all earlier answers using EUBO. Two of the six test looks not shown yet.
+* **For:** each answer is a direct comparison, which is what the taste model is built for. Shows active learning most clearly on camera, one question at a time.
+* **Against:** seven screens, so approved Goal 2 (at most three) must change. Needs a pair screen, which was drawn in the first round and then dropped. Closer to the quiz feeling the author wants to avoid. Shows at most 20 pieces.
+* **Fails when:** the visitor gets bored part-way, or keeps answering "Neither".
+
+**Option C. Two grids, then one screen of pairs**
+
+* **How it works:** the second grid adapts as in option A. The third screen shows four pairs together, each of one furniture type. The visitor picks one from each pair or skips it. EUBO chooses the pairs from both grids.
+* **For:** stays within three screens. Combines broad taps with four direct comparisons. Shows up to 24 pieces.
+* **Against:** two kinds of action to explain. All four pairs are chosen at once, so the second pair cannot learn from the first. Needs one new screen, and it is a long scroll on a phone. Most building work of the three.
+* **Fails when:** visitors treat the pairs screen as another grid and wonder why they can pick only one of two.
+
+**Status:** awaiting the author's decision.
