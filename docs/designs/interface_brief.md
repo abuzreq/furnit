@@ -44,3 +44,17 @@ A furniture shopping site for professional designers that learns one person's ta
 ## Wanted
 
 Two or three layouts that differ in structure, not only in colour. For each: the exercise, the feed with the dial, and the profile.
+
+## Layouts drawn on 2026-12-30
+
+Canvas, private to Ahmed: https://claude.ai/artifact/Nb16UonnYL6448fakS9N6s
+
+| Option | Structure | For | Against | Effect on the stack |
+|---|---|---|---|---|
+| A. Shelves | One shelf per taste, plus "New to you". Profile on its own page | Shows mixed tastes most plainly. Quickest to build. Works without a map | Learning is less visible while shopping. A wrong taste split is very exposed | None |
+| B. Side by side | Shop on the left, a live taste panel on the right | Every like visibly changes something, which suits the video | Less room for furniture. The panel needs its own phone design | None. The server returns a small profile summary after each action |
+| C. Atlas | The map is the shop | Most distinctive. Closest to Ahmed's earlier work | Hardest to scan and to build. The map is third in the cut order, but here it cannot be cut | Needs a pan-and-zoom drawing library for thousands of photos |
+
+**Proposed:** B, opening with A's full-screen grids. If time runs short, drop the panel's map and keep its taste strips.
+
+Not drawn yet: phone layouts, the piece view, filters beyond search, and the "return to the exercise" entry point outside the profile. The pictures are stand-ins, so layouts still need a check with real ABO photos.
