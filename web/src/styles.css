@@ -124,6 +124,11 @@ button:disabled { cursor: default; opacity: 0.45; }
 .sentinel { min-height: 24px; text-align: center; }
 
 /* Search */
+.understood { display: flex; flex-wrap: wrap; gap: 8px; }
+.results-head { display: flex; flex-direction: column; gap: 6px; }
+.answer { font-size: 20px; line-height: 1.35; max-width: 60ch; }
+.order { margin-top: 6px; }
+.examples { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
 .search-head { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
 .preview { position: relative; width: 220px; height: 160px; background: var(--tile); border-radius: 4px; padding: 20px; }
 .preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -149,10 +154,13 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 
 /* Explore */
+.explore-page { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.filter-bar { position: relative; padding: 12px var(--gutter) 0; }
 .explore { position: relative; flex: 1; overflow: hidden; }
+.no-matches { position: absolute; z-index: 3; left: 16px; right: 16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; text-align: center; }
 .explore-hint { position: absolute; z-index: 3; left: 50%; top: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; white-space: nowrap; min-height: 44px; }
 .explore-hint .pill { font-weight: 600; color: var(--ink); }
-.explore-shop { position: absolute; z-index: 3; left: 16px; top: 4px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; }
+.explore-shop { align-self: flex-start; margin: 4px 0 0 16px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; }
 .stage { position: relative; width: 100%; }
 .orbit { position: absolute; left: 50%; transform: translate(-50%, -50%); border: 1px solid var(--line); border-radius: 50%; }
 .centre { position: absolute; border-radius: 50%; background: var(--tile); }
@@ -169,7 +177,13 @@ button:disabled { cursor: default; opacity: 0.45; }
 .explore-loading { height: 740px; display: grid; place-items: center; }
 .explore-loading .skeleton { width: min(340px, 60vw); aspect-ratio: 1; border-radius: 50%; }
 @media (max-width: 759px) {
-  .explore-hint { top: 48px; font-size: 15px; gap: 8px; }
+  .explore-hint { top: 12px; font-size: 15px; gap: 8px; }
+  /* One scrolling row. The menus hang from .filter-bar, outside the scroller, so it cannot clip them. */
+  .filter-bar { padding: 0; }
+  .filter-bar .filters { position: static; flex-wrap: nowrap; overflow-x: auto; padding: 4px var(--gutter); scrollbar-width: none; }
+  .filter-bar .filters > * { flex: none; }
+  .filter-bar .pill { white-space: nowrap; }
+  .filter-bar .menu { left: var(--gutter); }
   .direction { font-size: 15px; max-width: 47%; }
 }
 
@@ -235,6 +249,7 @@ dialog p { margin: 10px 0 20px; }
 .compare tbody th { padding-left: 0; }
 .compare-tile { height: 230px; padding: 28px; display: grid; place-items: center; text-align: center; }
 .compare-name { padding-top: 12px; font-weight: 600; font-size: 17px; }
+.compare-thumbs { margin: 4px 0 0 -12px; }
 @media (max-width: 759px) {
   .compare table { min-width: 560px; }
   .compare th, .compare td { padding-left: 8px; padding-right: 8px; }

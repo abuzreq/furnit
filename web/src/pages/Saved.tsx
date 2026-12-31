@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { Detail } from '../api/types';
 import { Empty, Failed } from '../components/Empty';
 import { Close } from '../components/Icons';
+import { LikeDislike } from '../components/ReactionButtons';
 import { useStore } from '../state/store';
 import { useData } from '../state/useData';
 import { cm, listed, TYPE_ONE, useTitle } from '../util';
@@ -105,6 +106,9 @@ export default function Saved() {
                           <>
                             <div className="compare-name">{p.name}</div>
                             <div className="muted">{p.brand}</div>
+                            <div className="row tight compare-thumbs">
+                              <LikeDislike card={p} />
+                            </div>
                           </>
                         )}
                       </th>

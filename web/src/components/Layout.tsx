@@ -8,15 +8,12 @@ import { Camera, SearchIcon } from './Icons';
 export function usePhotoSearch() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [params] = useSearchParams();
   const { notify } = useStore();
   return (file: File | undefined | null) => {
     if (!file) return;
     const problem = photoProblem(file);
     if (problem) return notify(problem);
-    const onSearch = location.pathname === '/search';
-    const q = onSearch ? params.get('q') : null;
-    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search', { state: { photo: file } });
+    navigate(location.pathname === '/search' ? `/search${location.search}` : '/search', { state: { photo: file } });
   };
 }
 

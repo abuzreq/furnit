@@ -2,64 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { Empty, Failed } from '../components/Empty';
-import { Chevron } from '../components/Icons';
+import { FILTER_KEYS, filterQuery, PieceFilters } from '../components/Filters';
 import { Grid, SkeletonGrid } from '../components/PieceCard';
 import { feedCache, type FeedView } from '../state/cache';
 import { useStore } from '../state/store';
-import { capital, useTitle } from '../util';
+import { useTitle } from '../util';
 
-const FILTERS = ['type', 'material', 'colour', 'brand', 'width_max'] as const;
 const PAGE = 12;
-
-type Option = { value: string; label: string };
-
-function Filter({ name, value, options, onPick }: { name: string; value: string; options: Option[]; onPick: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      box.current?.querySelector('button')?.focus();
-    };
-    window.addEventListener('pointerdown', away);
-    window.addEventListener('keydown', esc);
-    return () => {
-      window.removeEventListener('pointerdown', away);
-      window.removeEventListener('keydown', esc);
-    };
-  }, [open]);
-  const chosen = options.find((o) => o.value === value)?.label;
-  return (
-    <div className="filter" ref={box} onBlur={(e) => e.relatedTarget && !box.current?.contains(e.relatedTarget) && setOpen(false)}>
-      <button type="button" className={value ? 'pill set' : 'pill'} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {chosen ? `${name}: ${chosen}` : name}
-        <Chevron />
-      </button>
-      {open && (
-        <ul className="menu" aria-label={name}>
-          {[{ value: '', label: 'Any' }, ...options].map((o) => (
-            <li key={o.value}>
-              <button
-                type="button"
-                aria-pressed={o.value === value}
-                onClick={() => {
-                  onPick(o.value);
-                  setOpen(false);
-                  box.current?.querySelector('button')?.focus();
-                }}
-              >
-                {o.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function Feed({ query }: { query: string }) {
   const location = useLocation();
@@ -160,32 +109,20 @@ export default function Shop() {
   const type = params.get('type');
   useTitle(meta?.types.find((t) => t.id === type)?.label ?? '');
 
-  const query = new URLSearchParams(FILTERS.flatMap((k) => (params.get(k) ? [[k, params.get(k)!]] : []))).toString();
-  const pick = (key: string) => (value: string) => {
+  const query = filterQuery(params);
+  const pick = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: false, state: { keepScroll: true } });
   };
-  const widths = meta
-    ? [60, 90, 120, 160, 200, 250].filter((w) => w > meta.filters.width.min && w < meta.filters.width.max)
-    : [];
-  const words = (list: string[]) => list.map((v) => ({ value: v, label: capital(v) }));
-  const filtered = FILTERS.some((k) => k !== 'type' && params.get(k));
+  const filtered = FILTER_KEYS.some((k) => k !== 'type' && params.get(k));
 
   return (
     <main className="page shop">
       <h1 className="sr-only">Shop</h1>
       <div className="filters">
-        <Filter name="Material" value={params.get('material') ?? ''} options={words(meta?.filters.materials ?? [])} onPick={pick('material')} />
-        <Filter name="Colour" value={params.get('colour') ?? ''} options={words(meta?.filters.colours ?? [])} onPick={pick('colour')} />
-        <Filter name="Width" value={params.get('width_max') ?? ''} options={widths.map((w) => ({ value: String(w), label: `Up to ${w} cm` }))} onPick={pick('width_max')} />
-        <Filter
-          name="Brand"
-          value={params.get('brand') ?? ''}
-          options={(meta?.filters.brands ?? []).map((b) => ({ value: b.name, label: b.name }))}
-          onPick={pick('brand')}
-        />
+        <PieceFilters params={params} onPick={pick} />
         {filtered && (
           <Link to={type ? `/?type=${type}` : '/'} state={{ keepScroll: true }} className="text-btn">
             Clear filters

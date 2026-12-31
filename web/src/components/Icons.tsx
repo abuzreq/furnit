@@ -20,7 +20,7 @@ export const Camera = () => (
     <circle cx="12" cy="13" r="3.400" />
   </Icon>
 );
-export const Close = () => <Icon d="M6 6l12 12M18 6L6 18" />;
+export const Close = (p: Props) => <Icon {...p} d="M6 6l12 12M18 6L6 18" />;
 export const Chevron = () => (
   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8">
     <path d="M2 4l4 4 4-4" />

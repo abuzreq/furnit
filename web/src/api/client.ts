@@ -1,4 +1,4 @@
-import type { Card, Counts, Detail, Exercise, Explore, Feed, Lab, Liked, Meta, Reaction } from './types';
+import type { Card, Counts, Detail, Exercise, Explore, Feed, Lab, Liked, Meta, Order, Reaction, SearchResult } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -91,14 +91,17 @@ export const api = {
   react: (id: string, value: Reaction) => write<{ counts: Counts }>('/api/react', json('POST', { id, value })),
   undo: () => write<{ undone: boolean; counts: Counts }>('/api/undo', { method: 'POST' }),
   exercise: (body: { session?: string; tapped?: string[] }) => write<Exercise>('/api/exercise', json('POST', body)),
-  search: (text: string, photo: File | null) => {
+  search: (text: string, photo: File | null, order: Order, ignore: string[]) => {
     const form = new FormData();
     if (text) form.append('text', text);
     if (photo) form.append('photo', photo);
-    return read<{ items: Card[] }>('/api/search', { method: 'POST', body: form });
+    form.append('order', order);
+    if (ignore.length) form.append('ignore', ignore.join(','));
+    return read<SearchResult>('/api/search', { method: 'POST', body: form });
   },
-  explore: (id: string, seen: string[]) => {
-    const params = new URLSearchParams({ per: '3' });
+  explore: (id: string, seen: string[], filters: string) => {
+    const params = new URLSearchParams(filters);
+    params.set('per', '3');
     if (seen.length) params.set('seen', seen.join(','));
     return read<Explore>(`/api/explore/${encodeURIComponent(id)}?${params}`);
   },

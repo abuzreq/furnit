@@ -38,6 +38,17 @@ export type Exercise =
   | { session: string; step: 1 | 2 | 3; items: Card[]; done: false }
   | { done: true; counts: Counts };
 
+export type Order = 'for_you' | 'match';
+export type Understood = { key: string; label: string };
+export type SearchResult = {
+  items: Card[];
+  answer: string | null;
+  note: string | null;
+  understood: Understood[];
+  order: Order;
+  can_personalise: boolean;
+};
+
 export type DirectionKey = 'similar' | 'brand' | 'likes' | 'unseen';
 export type Explore = {
   center: Card;

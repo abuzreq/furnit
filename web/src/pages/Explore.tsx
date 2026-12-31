@@ -1,21 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import type { Card, Explore as Data } from '../api/types';
 import { Empty, Failed } from '../components/Empty';
+import { filterQuery, PieceFilters } from '../components/Filters';
 import { LikeDislike, SaveIcon } from '../components/ReactionButtons';
 import { useStore } from '../state/store';
 import { summary, useMedia, useTitle } from '../util';
 
 // Each history entry keeps its view, so Back shows exactly what was there before.
 const views = {
-  get: (key: string, id: string): Data | null => {
-    const data: Data | null = JSON.parse(sessionStorage.getItem(`explore:${key}`) ?? 'null');
+  get: (key: string, id: string, query: string): Data | null => {
+    const data: Data | null = JSON.parse(sessionStorage.getItem(`explore:${key}:${query}`) ?? 'null');
     return data?.center.id === id ? data : null;
   },
-  set: (key: string, data: Data) => {
+  set: (key: string, query: string, data: Data) => {
     try {
-      sessionStorage.setItem(`explore:${key}`, JSON.stringify(data));
+      sessionStorage.setItem(`explore:${key}:${query}`, JSON.stringify(data));
     } catch {
       /* storage full or blocked: Back will ask the server again */
     }
@@ -96,7 +97,15 @@ function useWidth() {
   return [ref, width] as const;
 }
 
-function Stage({ data, onPick, narrow }: { data: Data; onPick: (card: Card) => void; narrow: boolean }) {
+type StageProps = {
+  data: Data;
+  onPick: (card: Card) => void;
+  narrow: boolean;
+  /** Set when filters are on, to offer a way out if nothing around the centre matches them. */
+  onClear: (() => void) | null;
+};
+
+function Stage({ data, onPick, narrow, onClear }: StageProps) {
   const [ref, width] = useWidth();
   const [moving, setMoving] = useState<string | null>(null);
   const still = useMedia('(prefers-reduced-motion: reduce)');
@@ -173,6 +182,12 @@ function Stage({ data, onPick, narrow }: { data: Data; onPick: (card: Card) => v
               </section>
             );
           })}
+          {onClear && directions.length === 0 && (
+            <div className="no-matches" role="status" style={{ top: narrow ? 70 : 68 }}>
+              <span>No other pieces match those choices.</span>
+              <button type="button" className="pill" onClick={onClear}>Clear filters</button>
+            </div>
+          )}
           <div className="caption" style={{ top: caption }}>
             <div>
               <h1 tabIndex={-1} id="centre-name">{center.name}</h1>
@@ -192,15 +207,19 @@ function Stage({ data, onPick, narrow }: { data: Data; onPick: (card: Card) => v
 
 export default function Explore() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const narrow = useMedia('(max-width: 759px)');
   const { ingest } = useStore();
   const depth: number = location.state?.depth ?? 0;
-  const [view, setView] = useState<{ id: string; data: Data } | null>(null);
+  const query = filterQuery(params);
+  const search = query ? `?${query}` : '';
+  const [view, setView] = useState<{ id: string; query: string; data: Data } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [nothing, setNothing] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const shownId = useRef('');
   useTitle('Explore');
 
   useEffect(() => {
@@ -209,21 +228,23 @@ export default function Explore() {
     setNothing(false);
     const fail = (e: ApiError) => live && setError(e);
     if (!id) {
-      api.feed(new URLSearchParams()).then(({ items }) => {
+      api.feed(new URLSearchParams(query)).then(({ items }) => {
         if (!live) return;
         if (!items.length) return setNothing(true);
-        navigate(`/explore/${encodeURIComponent(items[0].id)}`, { replace: true });
+        navigate(`/explore/${encodeURIComponent(items[0].id)}${search}`, { replace: true });
       }, fail);
     } else {
       const show = (data: Data) => {
-        setView({ id, data });
-        if (depth > 0) requestAnimationFrame(() => document.getElementById('centre-name')?.focus({ preventScroll: true }));
+        setView({ id, query, data });
+        // Move focus to a new centre piece, but leave it on the filters when only they changed.
+        if (depth > 0 && shownId.current !== id) requestAnimationFrame(() => document.getElementById('centre-name')?.focus({ preventScroll: true }));
+        shownId.current = id;
       };
-      const kept = views.get(location.key, id);
+      const kept = views.get(location.key, id, query);
       if (kept) show(kept);
       else {
-        api.explore(id, location.state?.seen ?? []).then((data) => {
-          views.set(location.key, data);
+        api.explore(id, location.state?.seen ?? [], query).then((data) => {
+          views.set(location.key, query, data);
           if (!live) return;
           ingest([data.center, ...data.directions.flatMap((d) => d.items)]);
           show(data);
@@ -238,36 +259,64 @@ export default function Explore() {
   const pick = (card: Card) => {
     const shown = view ? [view.data.center, ...view.data.directions.flatMap((d) => d.items.slice(0, narrow ? 2 : 3))] : [];
     const seen = [...new Set([...(location.state?.seen ?? []), ...shown.map((c) => c.id)])].slice(-200);
-    navigate(`/explore/${encodeURIComponent(card.id)}`, { state: { depth: depth + 1, seen } });
+    navigate(`/explore/${encodeURIComponent(card.id)}${search}`, { state: { depth: depth + 1, seen } });
   };
 
+  // A change of filters is a new history entry with the same centre piece and the same number of steps.
+  const filter = (next: string) =>
+    navigate(`${location.pathname}${next ? `?${next}` : ''}`, { state: { ...location.state, keepScroll: true } });
+  const setFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(query);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    filter(next.toString());
+  };
+  const clear = () => filter('');
+
   // While the next view is on its way, the previous one stays with the chosen piece in the middle.
-  const ready = view && view.id === id;
+  const ready = view && view.id === id && view.query === query;
+  const alone = !!ready && !!query && view.data.directions.length === 0;
 
   return (
-    <main className="explore">
+    <main className="explore-page">
       {narrow && <Link to="/" className="explore-shop">Shop</Link>}
-      <div className="explore-hint muted">
-        {depth > 0 && (
-          <button type="button" className="pill" onClick={() => navigate(-1)}>Back</button>
-        )}
-        <span>{depth === 0 ? 'Pick any piece to keep going' : `${depth} ${depth === 1 ? 'step' : 'steps'} from where you began`}</span>
-      </div>
-      {error ? (
-        error.status === 404 ? (
-          <Empty title="That piece is not in the shop" actions={<Link to="/explore" className="btn dark">Explore from another</Link>} />
-        ) : (
-          <Failed message={error.message} retry={() => setAttempt((n) => n + 1)} />
-        )
-      ) : nothing ? (
-        <Empty title="Nothing to explore yet" actions={<Link to="/" className="btn">Back to the shop</Link>} />
-      ) : view ? (
-        <div aria-busy={!ready}>
-          <Stage key={view.id} data={view.data} onPick={pick} narrow={narrow} />
+      <div className="filter-bar">
+        <div className="filters" role="group" aria-label="Filters">
+          <PieceFilters params={params} onPick={setFilter} withType />
+          {query && (
+            <button type="button" className="text-btn" onClick={clear}>Clear filters</button>
+          )}
         </div>
-      ) : (
-        <div className="explore-loading" role="status" aria-label="Loading"><div className="skeleton" /></div>
-      )}
+      </div>
+      <div className="explore">
+        <div className="explore-hint muted">
+          {depth > 0 && (
+            <button type="button" className="pill" onClick={() => navigate(-1)}>Back</button>
+          )}
+          {!alone && !nothing && !error && <span>{depth === 0 ? 'Pick any piece to keep going' : `${depth} ${depth === 1 ? 'step' : 'steps'} from where you began`}</span>}
+        </div>
+        {error ? (
+          error.status === 404 ? (
+            <Empty title="That piece is not in the shop" actions={<Link to={`/explore${search}`} className="btn dark">Explore from another</Link>} />
+          ) : (
+            <Failed message={error.message} retry={() => setAttempt((n) => n + 1)} />
+          )
+        ) : nothing ? (
+          query ? (
+            <Empty title="Nothing matches those choices" actions={<button type="button" className="btn" onClick={clear}>Clear filters</button>}>
+              Try removing a filter.
+            </Empty>
+          ) : (
+            <Empty title="Nothing to explore yet" actions={<Link to="/" className="btn">Back to the shop</Link>} />
+          )
+        ) : view ? (
+          <div aria-busy={!ready}>
+            <Stage key={view.id} data={view.data} onPick={pick} narrow={narrow} onClear={view.query ? clear : null} />
+          </div>
+        ) : (
+          <div className="explore-loading" role="status" aria-label="Loading"><div className="skeleton" /></div>
+        )}
+      </div>
     </main>
   );
 }

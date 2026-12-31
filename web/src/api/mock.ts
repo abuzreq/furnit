@@ -74,6 +74,7 @@ const PIECES: Piece[] = Array.from({ length: 84 }, (_, i) => {
     img_large: img,
   };
 });
+PIECES[1].name = 'Andrews sofa'; // so that the example question has an answer
 const byId = new Map(PIECES.map((p) => [p.id, p]));
 
 type Action =
@@ -115,6 +116,53 @@ function ranked(list: Piece[]): Piece[] {
   return list.filter((p) => r.get(p.id) !== -1).sort((a, b) => score(b) - score(a));
 }
 
+/** The Shop's filters, also used by Explore. */
+const matching = (q: URLSearchParams) => (p: Piece) =>
+  (!q.get('type') || p.type === q.get('type')) &&
+  (!q.get('material') || p.material_group === q.get('material')) &&
+  (!q.get('colour') || p.colour_group === q.get('colour')) &&
+  (!q.get('brand') || p.brand === q.get('brand')) &&
+  (!q.get('width_max') || (p.width_cm !== null && p.width_cm <= Number(q.get('width_max'))));
+
+// A few simple rules in place of the real search.
+function search(form: FormData) {
+  const text = String(form.get('text') ?? '').trim().toLowerCase();
+  const ignore = String(form.get('ignore') ?? '').split(',');
+  const order = form.get('order') === 'match' ? 'match' : 'for_you';
+  const words = text.split(/[^a-z0-9]+/).filter(Boolean);
+  const found: { key: string; label: string; test: (p: Piece) => boolean; firm: boolean }[] = [];
+  const type = TYPES.find(([id]) => words.includes(id) || words.includes(id.replace(/s$/, '')));
+  if (type) found.push({ key: 'type', label: type[1], test: (p) => p.type === type[0], firm: true });
+  const width = text.match(/under (\d+) ?cm/);
+  if (width) found.push({ key: 'width', label: `Up to ${width[1]} cm wide`, test: (p) => p.width_cm !== null && p.width_cm <= Number(width[1]), firm: true });
+  for (const [key, field] of [['colour', 'colour_group'], ['material', 'material_group']] as const) {
+    const word = words.find((w) => PIECES.some((p) => p[field] === w));
+    if (word) found.push({ key, label: word[0].toUpperCase() + word.slice(1), test: (p) => p[field] === word, firm: false });
+  }
+  const used = found.filter((f) => !ignore.includes(f.key));
+  const hits = (p: Piece) =>
+    used.filter((f) => !f.firm && f.test(p)).length * 100 +
+    words.filter((w) => `${p.name} ${p.material} ${p.colour}`.toLowerCase().includes(w)).length;
+  const liked = [...reactions().values()].includes(1);
+  const base = order === 'for_you' && liked ? ranked(PIECES) : spread(PIECES);
+  const items = base.filter((p) => used.every((f) => !f.firm || f.test(p))).sort((a, b) => hits(b) - hits(a)).slice(0, 24);
+  const named = text.startsWith('how wide') ? PIECES.find((p) => words.includes(p.name.split(' ')[0].toLowerCase())) : undefined;
+  const answer = named
+    ? `The ${named.name} is ${named.width_cm} cm wide.`
+    : text.startsWith('how many')
+      ? `There are ${PIECES.filter((p) => used.every((f) => f.test(p))).length} pieces that match.`
+      : null;
+  const loose = used.some((f) => !f.firm) && !items.some((p) => used.every((f) => f.test(p)));
+  return {
+    items: (named ? [named, ...items.filter((p) => p !== named)] : items).map(card),
+    answer,
+    note: loose ? 'Nothing matches all of that, so these are the closest.' : null,
+    understood: used.map(({ key, label }) => ({ key, label })),
+    order,
+    can_personalise: liked,
+  };
+}
+
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -143,14 +191,7 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
     const feed = q.get('feed') ?? Math.random().toString(36).slice(2);
     const used = feeds.get(feed) ?? new Set<string>();
     feeds.set(feed, used);
-    const match = PIECES.filter(
-      (p) =>
-        (!q.get('type') || p.type === q.get('type')) &&
-        (!q.get('material') || p.material_group === q.get('material')) &&
-        (!q.get('colour') || p.colour_group === q.get('colour')) &&
-        (!q.get('brand') || p.brand === q.get('brand')) &&
-        (!q.get('width_max') || (p.width_cm !== null && p.width_cm <= Number(q.get('width_max')))),
-    );
+    const match = PIECES.filter(matching(q));
     const left = ranked(spread(match)).filter((p) => !used.has(p.id));
     const items = left.slice(0, 12);
     items.forEach((p) => used.add(p.id));
@@ -189,11 +230,8 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
   }
   if (path === 'search') {
     const form = init.body as FormData;
-    const text = String(form.get('text') ?? '').trim().toLowerCase();
-    if (!text && !form.get('photo')) return reply({ message: 'Describe something or add a photo.' }, 400);
-    const words = text.split(/\s+/);
-    const hits = (p: Piece) => words.filter((w) => w && `${p.name} ${p.material} ${p.colour}`.toLowerCase().includes(w)).length;
-    return reply({ items: spread(PIECES).sort((a, b) => hits(b) - hits(a)).slice(0, 24).map(card) });
+    if (!String(form.get('text') ?? '').trim() && !form.get('photo')) return reply({ message: 'Describe something or add a photo.' }, 400);
+    return reply(search(form));
   }
   if (path.startsWith('explore/')) {
     const c = byId.get(path.slice(8));
@@ -202,8 +240,9 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
     const seen = new Set((u.searchParams.get('seen') ?? '').split(','));
     const per = Number(u.searchParams.get('per') ?? 3);
     const r = reactions();
+    const match = matching(u.searchParams);
     const take = (list: Piece[]) => {
-      const out = list.filter((p) => !used.has(p.id) && r.get(p.id) !== -1).slice(0, per);
+      const out = list.filter(match).filter((p) => !used.has(p.id) && r.get(p.id) !== -1).slice(0, per);
       out.forEach((p) => used.add(p.id));
       return out.map(card);
     };
@@ -211,7 +250,7 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
       { key: 'similar', label: 'Looks similar', items: take(spread(PIECES.filter((p) => p.type === c.type))) },
       { key: 'brand', label: `More from ${c.brand}`, items: c.brand ? take(spread(PIECES.filter((p) => p.brand === c.brand))) : [] },
       { key: 'likes', label: 'Based on your likes', items: counts().liked ? take(ranked(PIECES)) : [] },
-      { key: 'unseen', label: 'Not seen yet', items: take(spread(PIECES).reverse().filter((p) => !seen.has(p.id))) },
+      { key: 'unseen', label: 'Not seen yet', items: take(spread(PIECES).reverse().filter((p) => !seen.has(p.id) && (u.searchParams.get('type') || p.type === c.type))) },
     ].filter((d) => d.items.length);
     return reply({ center: card(c), directions });
   }
