@@ -18,7 +18,7 @@ def main(base="http://127.0.0.1:8000"):
     c.get("/api/meta")
     for k, i in enumerate(ids[:99]):
         c.post("/api/react", json={"id": i, "value": 1 if k % 3 else -1})
-    words = ["dark wood desk", "round marble table", "blue velvet sofa", "small bedside table", "leather armchair", "tall bookcase"]
+    words = ["dark wood desk", "round marble table under 120 cm", "how wide is the Andrews sofa?", "something calm and sculptural for a reading corner", "leather armchair, not black", "easy to clean sofa for a family with kids"]
     photo = lambda k: {"photo": ("p.webp", io.BytesIO((ROOT / f"data/img/{ids[k]}_900.webp").read_bytes()), "image/webp")}
     fresh = lambda k: c.post("/api/react", json={"id": ids[99], "value": 1 if k % 2 else -1})  # forces a new fit
     jobs = {

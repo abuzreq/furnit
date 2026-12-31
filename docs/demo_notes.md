@@ -31,6 +31,8 @@ Full account: [eval/results.md](eval/results.md).
 * Using the shop found things the automatic checks missed: a blank page caused by a Windows file-type setting, a glass shower shelf offered as a "surprise", and a Shop page that kept loading by itself.
 * Good story for the video: picking the piece farthest from someone's taste finds oddities, not discoveries. Surprises now come from typical pieces of looks they have not liked yet.
 
+* Search, second round: checking requests against listings took correct results from 55% to 96% on 30 written requests. The reranker added nothing measurable. See [eval/search.md](eval/search.md).
+
 ## Still unproven: do not state as fact
 
 * That real people enjoy the surprises. Only simulated shoppers have been used.

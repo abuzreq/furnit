@@ -26,14 +26,16 @@ On the laptop, against the running server, with 100 likes and dislikes given.
 
 | Action | Typical | 95% within | Target |
 |---|---|---|---|
-| Like or dislike | 6 ms | 6 ms | |
-| Next Shop page after a like | 44 ms | 56 ms | 500 ms |
-| Explore step after a like | 46 ms | 58 ms | 500 ms |
-| Search by words | 161 ms | 195 ms | 2,000 ms |
-| Search by photo | 382 ms | 546 ms | 2,000 ms |
-| Search by photo and words | 492 ms | 580 ms | 2,000 ms |
+| Like or dislike | 7 ms | 8 ms | |
+| Next Shop page after a like | 45 ms | 48 ms | 500 ms |
+| Explore step after a like | 44 ms | 46 ms | 500 ms |
+| Search by words, questions included | 280 ms | 576 ms | 2,000 ms |
+| Search by photo | 338 ms | 451 ms | 2,000 ms |
+| Search by photo and words | 601 ms | 809 ms | 2,000 ms |
 
 One visitor at a time, no internet in between.
+
+How well the search finds things: [search.md](search.md).
 
 ## How it was done
 

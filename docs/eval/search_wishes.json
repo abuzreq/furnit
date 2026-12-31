@@ -5,7 +5,7 @@
    0.463,
    0.643
   ],
-  "p95_ms": 333,
+  "p95_ms": 367,
   "each": {
    "green sofa under 200 cm": 0.25,
    "I need a leather couch that isn't black": 0.67,
@@ -45,7 +45,7 @@
    0.578,
    0.781
   ],
-  "p95_ms": 3,
+  "p95_ms": 2,
   "each": {
    "green sofa under 200 cm": 0.5,
    "I need a leather couch that isn't black": 0.92,
@@ -85,7 +85,7 @@
    0.578,
    0.781
   ],
-  "p95_ms": 330,
+  "p95_ms": 324,
   "each": {
    "green sofa under 200 cm": 0.42,
    "I need a leather couch that isn't black": 0.83,
@@ -125,7 +125,7 @@
    0.917,
    0.986
   ],
-  "p95_ms": 325,
+  "p95_ms": 339,
   "each": {
    "green sofa under 200 cm": 1.0,
    "I need a leather couch that isn't black": 0.83,
@@ -165,7 +165,7 @@
    0.917,
    0.986
   ],
-  "p95_ms": 556,
+  "p95_ms": 436,
   "each": {
    "green sofa under 200 cm": 1.0,
    "I need a leather couch that isn't black": 0.83,

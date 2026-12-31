@@ -245,6 +245,11 @@ def test_search_units_ranges_and_exclusions(c):
         for i in got: assert ok(item(i)), (q, item(i))
 
 
+def test_search_storage_ottoman(c):
+    r = ask(c, "storage ottoman"); assert {u["label"] for u in r["understood"]} == {"Ottomans and poufs", "With storage"}
+    assert all(item(i)["type"] != "storage" for i in ids(r["items"]))
+
+
 def test_search_answers_questions(c):
     assert re.search(r"\d+ to \d+ cm wide", ask(c, "How wide is the Andrews sofa?")["answer"])
     assert ask(c, "does the Andrews sofa come in grey?")["answer"].startswith("Yes")

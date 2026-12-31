@@ -7,6 +7,7 @@ A small furniture shop that learns one designer's taste from what they pick, nev
 Needs the files in `data/` (see `pipeline/`).
 
 ```
+pip install -r requirements.txt
 cd web && npm install && npm run build && cd ..
 python -m uvicorn server.app:app --port 8000
 ```
@@ -17,7 +18,7 @@ Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LA
 
 * `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
 * `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out
+* `docs/eval/results.md`: what was measured, including what did not work out; `docs/eval/search.md` does the same for search
 * `docs/video_script.md`, `docs/demo_notes.md`: the walkthrough
 * `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
 
@@ -32,6 +33,7 @@ python pipeline/download_originals.py
 python pipeline/embed.py
 python -X utf8 pipeline/filter_photos.py
 python -X utf8 pipeline/build_features.py
+python -X utf8 pipeline/build_text.py
 ```
 
 Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0.

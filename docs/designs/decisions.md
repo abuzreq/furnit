@@ -16,7 +16,7 @@ On 2026-12-30 the author asked for all remaining decisions to be made end to end
 | P8 | "More like this" and "Less like this" add one strong yes or no at the middle of the group | Claude | Change every piece's weight; sliders | One clear entry that undo can remove | Small |
 | P9 | Disliked pieces fade, leave recommendations, and appear in a short "Disliked" strip on Liked, where they can be restored | Claude | No way back; a separate page | A mistaken tap must be recoverable | Small |
 | P10 | One saved list, up to three compared, client page on the designer's own screen | Claude | Several named lists; a link for clients | A link needs access control, and several lists drift towards client projects | Medium |
-| P11 | Search ranks by match only, not by taste | Claude | Blend in taste | A search should do what was asked. Easier to trust and to test | Small |
+| P11 | Search puts pieces the visitor may like first, among pieces that fit the request equally well. "Best match" switches it off | Ahmed (replaces Claude's "match only") | Match only; let taste outweigh the request | Useful without giving up what was asked. Measured cost: 94% to 93% correct | Small |
 | P12 | One anonymous profile per browser, with "Start again" | Claude | Accounts; one shared profile | Two visitors must not train each other's shop | Medium |
 
 ## Engine
@@ -101,3 +101,21 @@ Added by whoever builds each part: what, alternatives, why.
 | Near-copies of liked or disliked pieces are left out of recommendations: same design, or same type with photo similarity above 0.93 | Show them | The first page after a like was filled with the same sofa in other sizes |
 | The server sets the file type of scripts itself | Rely on Windows | Windows called them plain text, so the shop was a blank page |
 | The Shop loads one page each time the visitor reaches the end | Keep loading while the end is in view | Browsers hold the end of a growing page in place, so it loaded 456 pieces from one scroll |
+
+**Search, Explore and compare, second round**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Ahmed: likes and dislikes on compared pieces | Compare without them | Comparing is when a preference becomes clear |
+| Ahmed: Explore has the Shop's filters | Filters in the Shop only | Lets someone look for a table that goes with a chair |
+| "Not seen yet" stays with the type in the middle unless a type is chosen | Any type; related types | Ahmed saw it offer other kinds of furniture |
+| With another type chosen, "Looks similar" compares looks with the furniture type taken out | Full photo match | Full matches favour tables shaped like chairs |
+| Requests are read by rules, and each thing understood is shown as a removable label | A language model | No paid service, instant, and a wrong reading can be seen and undone |
+| Photos, listing words and sentence meaning are searched separately and joined by rank | One of them; adding up scores | Each misses what another finds, and their scores are on different scales |
+| Listing words weigh twice as much as photos when a request names something, and little when it is only about looks | Equal weights | Chosen on half the style requests, reported on the other half |
+| Size, type, brand and "not ..." are firm. Colour, material and features rank: listed, then not stated, then different | Make everything firm | One piece in six has no colour group and one in four no material group, so firm rules would hide good pieces |
+| If nothing fits, the least telling wish is dropped and the page says so | An empty page | Honest, and still useful |
+| Reranker: ms-marco-MiniLM-L6-v2 with 8-bit weights on 24 pieces, about 180 ms | ettin rerankers (do not load here); no reranker | Fast enough. **No measured gain yet**, see [search.md](../eval/search.md) |
+| Answers are fixed sentences filled from listing facts | Generated text | Cannot invent a fact |
+| "Stone" as a material is ignored when it comes from the brand Stone & Beam (390 pieces) | Trust the listing | Those are sofas, not stone |
+| Sizes that are impossible for the type count as not listed when searching | Trust the listing | A coffee table was listed as 13 cm high |

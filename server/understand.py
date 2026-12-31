@@ -70,7 +70,7 @@ MATERIALS = [
 FEATURES = [
     ("Swivels", r"swivel(?:s|ling|ing)?|rotat(?:es|ing)|spins?", r"swivel|360"),
     ("With drawers", r"(?:with |has )?(?:\w+ )?drawers?", r"drawer"),
-    ("With storage", r"(?:with |has |hidden |extra )+storage", r"storage|drawer|shelf|shelves|lift[- ]?top"),
+    ("With storage", r"(?:with |has |hidden |extra )*storage", r"storage|drawer|shelf|shelves|lift[- ]?top"),
     ("Extends", r"extend(?:s|able|ing)|expand(?:s|able|ing)", r"extend|expand|extra leaf|extension"),
     ("Folds", r"fold(?:s|able|ing)(?: up| away)?|collapsible", r"fold(?:s|able|ing)|collapsible"),
     ("On wheels", r"(?:on |with )?(?:wheels|castors|casters)|rolling|movable", r"wheel|cast[eo]r|rolling"),
