@@ -18,7 +18,7 @@ Open http://localhost:8000. The hidden comparison page is `/lab`; its key is `LA
 
 * `docs/designs/decisions.md`: every decision, its alternatives, and the cost of changing it
 * `docs/designs/design_draft.md`, `docs/designs/contract.md`: the design and the interfaces
-* `docs/eval/results.md`: what was measured, including what did not work out; `docs/eval/search.md` does the same for search
+* `docs/eval/results.md`: what was measured, including what did not work out; `search.md`, `grids.md` and `summary.md` beside it cover search, the exercise and the taste summary
 * `docs/video_script.md`, `docs/demo_notes.md`: the walkthrough
 * `pipeline/`, `server/`, `web/`, `evaluation/`, `tests/`: the code
 
@@ -34,6 +34,7 @@ python pipeline/embed.py
 python -X utf8 pipeline/filter_photos.py
 python -X utf8 pipeline/build_features.py
 python -X utf8 pipeline/build_text.py
+python -X utf8 pipeline/build_traits.py
 ```
 
 Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0.

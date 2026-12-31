@@ -35,7 +35,7 @@ export type Meta = {
 export type Feed = { feed: string; items: Card[]; has_more: boolean };
 
 export type Exercise =
-  | { session: string; step: 1 | 2 | 3; items: Card[]; done: false }
+  | { session: string; step: number; items: Card[]; can_stop: boolean; can_continue: boolean; done: false }
   | { done: true; counts: Counts };
 
 export type Order = 'for_you' | 'match';
@@ -56,6 +56,7 @@ export type Explore = {
 };
 
 export type Group = { id: string; name: string; items: Card[]; state: Reaction };
-export type Liked = { groups: Group[]; others: Card[]; disliked: Card[]; can_undo: boolean };
+export type Summary = { title: string; sentences: string[] };
+export type Liked = { summary: Summary | null; groups: Group[]; others: Card[]; disliked: Card[]; can_undo: boolean };
 
 export type Lab = { answers: number; gp: Card[]; average: Card[] };

@@ -83,6 +83,11 @@ class Store:
                            (visitor, session))
         return [(r[0], json.loads(r[1])) for r in rows]
 
+    def ever_shown(self, visitor):
+        """Ids shown in any exercise so far."""
+        rows = self._query("SELECT shown FROM exercises WHERE visitor=?", (visitor,))
+        return [p for r in rows for p in json.loads(r[0])]
+
     def reset(self, visitor):
         for table in ("actions", "saves", "impressions", "exercises"):
             self._write(f"DELETE FROM {table} WHERE visitor=?", (visitor,))  # table names are fixed above

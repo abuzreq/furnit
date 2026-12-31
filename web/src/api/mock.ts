@@ -219,14 +219,14 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
     sessions.set(session, s);
     s.tapped.push(...(body.tapped ?? []));
     s.step += 1;
-    if (s.step > 3) {
+    if (s.step > 12 || (s.step > 3 && !body.more)) {
       state.actions.push({ kind: 'grid', tapped: s.tapped });
       persist();
       return reply({ done: true, counts: counts() });
     }
     const items = spread(PIECES).filter((p) => !s.shown.includes(p.id)).slice(0, 8);
     s.shown.push(...items.map((p) => p.id));
-    return reply({ session, step: s.step, items: items.map(card), done: false });
+    return reply({ session, step: s.step, items: items.map(card), can_stop: s.step >= 3, can_continue: s.step < 12, done: false });
   }
   if (path === 'search') {
     const form = init.body as FormData;

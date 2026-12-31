@@ -8,7 +8,8 @@ import { clearFeedCache } from '../state/cache';
 import { useStore } from '../state/store';
 import { useTitle } from '../util';
 
-type Screen = { session: string; step: number; items: Card[] };
+type Screen = { session: string; step: number; items: Card[]; can_stop: boolean; can_continue: boolean };
+type Answer = { session?: string; tapped?: string[]; more?: boolean };
 
 export default function Start() {
   const [screen, setScreen] = useState<Screen | null>(null);
@@ -17,13 +18,13 @@ export default function Start() {
   const [error, setError] = useState<ApiError | null>(null);
   const { setCounts, tasteChanged } = useStore();
   const navigate = useNavigate();
-  const last = useRef<{ session?: string; tapped?: string[] }>({});
+  const last = useRef<Answer>({});
   const started = useRef(false);
   const alive = useRef(true);
   const title = useRef<HTMLHeadingElement>(null);
   useTitle('Pick a few');
 
-  const send = async (body: { session?: string; tapped?: string[] }) => {
+  const send = async (body: Answer) => {
     last.current = body;
     setBusy(true);
     setError(null);
@@ -39,7 +40,7 @@ export default function Start() {
       setScreen(res);
       setTapped([]);
       window.scrollTo(0, 0);
-      if (res.step > 1) title.current?.focus({ preventScroll: true });
+      if (body.session) title.current?.focus({ preventScroll: true });
     } catch (e) {
       setError(e as ApiError);
     } finally {
@@ -60,6 +61,10 @@ export default function Start() {
 
   const toggle = (id: string) => setTapped((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
 
+  // the first three screens show how far along you are; after that there is no end to count down to
+  const counted = screen && screen.step <= 3 && screen.can_stop === (screen.step === 3);
+  const next = (more: boolean) => screen && send({ session: screen.session, tapped, more });
+
   return (
     <main className="page start">
       <div className="start-head">
@@ -67,7 +72,8 @@ export default function Start() {
           <h1 ref={title} tabIndex={-1}>Tap anything you’d live with</h1>
           <p className="lead muted">As many as you like, or none at all.</p>
         </div>
-        {screen && (
+        {screen && !counted && <p className="muted">Screen {screen.step}</p>}
+        {screen && counted && (
           <div className="progress" role="img" aria-label={`Screen ${screen.step} of 3`}>
             {[1, 2, 3].map((n) => (
               <span key={n} className={n <= screen.step ? 'on' : ''} />
@@ -91,9 +97,25 @@ export default function Start() {
       </div>
       <div className="start-foot">
         <Link to="/" className="quiet-link">Back to the shop</Link>
-        <button type="button" className="btn dark" disabled={busy || !screen} onClick={() => screen && send({ session: screen.session, tapped })}>
-          Next
-        </button>
+        {screen?.can_stop ? (
+          <div className="start-end">
+            {screen.can_continue && <p className="muted">The more you pick, the closer our recommendations get to your taste.</p>}
+            <div className="row">
+              {screen.can_continue && (
+                <button type="button" className="btn" disabled={busy} onClick={() => next(true)}>
+                  Keep picking
+                </button>
+              )}
+              <button type="button" className="btn dark" disabled={busy} onClick={() => next(false)}>
+                See my shop
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="btn dark" disabled={busy || !screen} onClick={() => next(true)}>
+            Next
+          </button>
+        )}
       </div>
     </main>
   );

@@ -119,3 +119,14 @@ Added by whoever builds each part: what, alternatives, why.
 | Answers are fixed sentences filled from listing facts | Generated text | Cannot invent a fact |
 | "Stone" as a material is ignored when it comes from the brand Stone & Beam (390 pieces) | Trust the listing | Those are sofas, not stone |
 | Sizes that are impossible for the type count as not listed when searching | Trust the listing | A coffee table was listed as 13 cm high |
+
+**Exercise and taste summary, third round**
+
+| What | Alternatives | Why |
+|---|---|---|
+| The exercise keeps its mix: five plausible likes, three new looks (E6 confirmed) | Pieces that improve the top 24 most (three or all eight places); pieces that cut uncertainty most | Tested by a rule set in advance. None came out ahead; on style tastes all lost by 4 to 6 points. See [grids.md](../eval/grids.md) |
+| Ahmed: visitors may keep picking after the third screen, and are told it helps. Up to 12 screens | Stop at three; no limit | Measured: five screens beat three by 4 to 6 points |
+| Someone who comes back gets new pieces from the first screen and can stop at any time | Repeat the fixed first screen | Repeating it teaches nothing |
+| Ahmed: the Liked page opens with a short description of the taste learned | Group names only | Says what the pieces have in common |
+| The description uses fixed sentences and eight pairs of plain opposites | A language model, local or paid | Cannot invent a trait, costs nothing, and can be tested. A language model would read more naturally |
+| Firm wording needs strong evidence; otherwise "lean towards ... so far" | One wording for all | Random likes earned confident claims in the first version. See [summary.md](../eval/summary.md) |

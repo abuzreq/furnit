@@ -1,0 +1,142 @@
+{
+ "styles, 0 taste": {
+  "sure": {
+   "shoppers told": 0.03,
+   "claims each": 0.03
+  },
+  "lean": {
+   "shoppers told": 0.35,
+   "claims each": 0.44
+  }
+ },
+ "styles, 1 taste": {
+  "sure": {
+   "shoppers told": 0.07,
+   "claims each": 0.07,
+   "right": [
+    0.8571428571428571,
+    0.5714285714285714,
+    1.0
+   ],
+   "right for someone else": [
+    0.2857142857142857,
+    0.0,
+    0.5714285714285714
+   ]
+  },
+  "lean": {
+   "shoppers told": 0.37,
+   "claims each": 0.47,
+   "right": [
+    0.8378378378378378,
+    0.7297297297297297,
+    0.9324324324324325
+   ],
+   "right for someone else": [
+    0.28378378378378377,
+    0.16216216216216217,
+    0.4189189189189189
+   ]
+  }
+ },
+ "styles, 2 tastes": {
+  "sure": {
+   "shoppers told": 0.07,
+   "claims each": 0.07,
+   "right": [
+    0.8571428571428571,
+    0.5714285714285714,
+    1.0
+   ],
+   "right for someone else": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lean": {
+   "shoppers told": 0.4,
+   "claims each": 0.47,
+   "right": [
+    0.7125,
+    0.575,
+    0.8375
+   ],
+   "right for someone else": [
+    0.325,
+    0.19968750000000013,
+    0.4625
+   ]
+  }
+ },
+ "materials, 0 taste": {
+  "sure": {
+   "shoppers told": 0.09,
+   "claims each": 0.13
+  },
+  "lean": {
+   "shoppers told": 0.43,
+   "claims each": 0.53
+  }
+ },
+ "materials, 1 taste": {
+  "sure": {
+   "shoppers told": 0.17,
+   "claims each": 0.22,
+   "right": [
+    0.8823529411764706,
+    0.7058823529411765,
+    1.0
+   ],
+   "right for someone else": [
+    0.35294117647058826,
+    0.11764705882352941,
+    0.5882352941176471
+   ]
+  },
+  "lean": {
+   "shoppers told": 0.28,
+   "claims each": 0.4,
+   "right": [
+    0.8035714285714286,
+    0.6607142857142857,
+    0.9285714285714286
+   ],
+   "right for someone else": [
+    0.4107142857142857,
+    0.23214285714285715,
+    0.5892857142857143
+   ]
+  }
+ },
+ "materials, 2 tastes": {
+  "sure": {
+   "shoppers told": 0.28,
+   "claims each": 0.33,
+   "right": [
+    0.8928571428571429,
+    0.7857142857142857,
+    1.0
+   ],
+   "right for someone else": [
+    0.22321428571428573,
+    0.08035714285714286,
+    0.375
+   ]
+  },
+  "lean": {
+   "shoppers told": 0.28,
+   "claims each": 0.36,
+   "right": [
+    0.75,
+    0.5714285714285714,
+    0.8928571428571429
+   ],
+   "right for someone else": [
+    0.3392857142857143,
+    0.17857142857142858,
+    0.5178571428571429
+   ]
+  }
+ }
+}

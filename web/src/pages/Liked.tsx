@@ -91,6 +91,17 @@ export default function Liked() {
         </Empty>
       )}
 
+      {data?.summary && (
+        <section className="noticed" aria-labelledby="noticed-title">
+          <h2 id="noticed-title">{data.summary.title}</h2>
+          <p>{data.summary.sentences.join(' ')}</p>
+          <p className="muted">
+            {data.groups.length > 0 ? 'Not quite you? Use More or Less like this below, or ' : 'Not quite you? You can '}
+            <Link to="/start">pick a few more</Link>.
+          </p>
+        </section>
+      )}
+
       {data?.groups.map((g) => (
         <section key={g.id}>
           <div className="group-head">

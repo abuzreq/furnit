@@ -23,6 +23,11 @@ class Catalogue:
         with np.load(folder / "phrases.npz") as ph:
             self.phrases = [str(p) for p in ph["phrases"]]
             sims = self.emb @ ph["emb"].astype(np.float32).T
+        self.traits, self.trait_z = [], None
+        if (folder / "traits.npz").is_file():
+            with np.load(folder / "traits.npz") as t:
+                if len(t["z"]) == self.n:
+                    self.traits, self.trait_z = [str(k) for k in t["keys"]], t["z"].astype(float)
         # how far each piece is above the catalogue's usual similarity to each phrase
         self.phrase_z = (sims - sims.mean(0)) / (sims.std(0) + 1e-8)
         if not (len(self.emb) == len(self.feat) == len(self.look) == self.n):

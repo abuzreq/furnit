@@ -287,3 +287,42 @@ def test_explore_filters_and_unseen_type(c):
     got = [k for x in r["directions"] for k in ids(x["items"])]
     assert r["center"]["id"] == i and got and all(item(k)["type"] == "tables" and item(k)["width_cm"] <= 100 for k in got)
     assert c.get(f"/api/explore/{i}", params=dict(type="beds", material="glass")).json()["directions"] == []
+
+
+def test_exercise_can_go_on_and_resume(c):
+    r = c.post("/api/exercise", json={}).json(); shown = ids(r["items"]); first = set(shown)
+    for step in range(2, 6):
+        assert r["can_stop"] == (r["step"] >= 3) and r["can_continue"]
+        r = c.post("/api/exercise", json=dict(session=r["session"], tapped=ids(r["items"])[:2], more=True)).json()
+        assert r["step"] == step and len(r["items"]) == 8
+        shown += ids(r["items"])
+    done = c.post("/api/exercise", json=dict(session=r["session"], tapped=ids(r["items"])[:1])).json()
+    assert done["done"] and done["counts"]["liked"] == 9 and len(set(shown)) == 40
+    # coming back later carries on: new pieces, and free to stop at once
+    again = c.post("/api/exercise", json={}).json()
+    assert again["step"] == 1 and again["can_stop"] and not set(ids(again["items"])) & set(shown)
+    assert c.post("/api/exercise", json=dict(session=again["session"], tapped=[])).json()["done"]
+
+
+def test_exercise_ends(c):
+    r = c.post("/api/exercise", json={}).json(); n = 1
+    while True:
+        last = r; r = c.post("/api/exercise", json=dict(session=r["session"], tapped=[], more=True)).json()
+        if r["done"]: break
+        n += 1
+    assert n == A.S.GRIDS_MAX and not last["can_continue"]
+
+
+def test_summary_follows_taste(c):
+    assert c.get("/api/liked").json()["summary"] is None
+    rows = [i for i in range(cat.n) if cat.material[i] == "leather" and cat.colour[i] == "brown"]
+    for i in rows[:2]: react(c, cat.items[i]["id"])
+    assert c.get("/api/liked").json()["summary"] is None
+    for i in rows[2:60:6]: react(c, cat.items[i]["id"])
+    s = c.get("/api/liked").json()["summary"]; text = " ".join(s["sentences"])
+    assert "warm" in text and "Leather runs through" in text and "cool" not in text and s["title"].startswith("What")
+    k = TestClient(A.app)
+    for i in [i for i in range(cat.n) if cat.colour[i] == "blue"][:80:8]: react(k, cat.items[i]["id"])
+    other = " ".join(k.get("/api/liked").json()["summary"]["sentences"])
+    assert "cool" in other and "warm-toned" not in other
+    for w in ("model", "score", "style", "average", "%"): assert w not in (text + other).lower()

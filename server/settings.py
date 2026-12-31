@@ -59,11 +59,20 @@ SURPRISE_FAR = 0.5             # surprises come from this share of the shop, far
 
 # Exercise
 GRID_SIZE = 8
-GRIDS = 3
+GRIDS = 3                      # after this many the visitor may stop or keep picking
+GRIDS_MAX = 12
 THOMPSON_DRAWS = 5
 GRID_MAX_PER_TYPE = 3
 SHORTLIST = 400
 CENTRAL_FRACTION = 0.25        # "new looks" come from the central part of each look group
+
+# Taste summary on the Liked page
+SUMMARY_MIN = 3                # likes needed before saying anything
+SUMMARY_SHARE = 0.05           # best-rated share of each type that stands for what the model expects
+SUMMARY_CLEAR = 0.4            # how far from the shop's average a trait must be, in standard deviations
+SUMMARY_SURE, SUMMARY_LEAN = 2.6, 1.8   # and the fewer the likes, the further: this over the root of their number.
+                               # Sure: said plainly. Lean: "so far". Random likes pass 'sure' about once in ten
+SUMMARY_SPLIT = 0.6            # how far apart likes must be to call it "both ways"
 
 # Liked groups
 MAX_GROUPS = 4

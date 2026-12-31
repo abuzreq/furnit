@@ -90,7 +90,7 @@ export const api = {
   piece: (id: string) => read<{ piece: Detail; similar: Card[] }>(`/api/pieces/${encodeURIComponent(id)}`),
   react: (id: string, value: Reaction) => write<{ counts: Counts }>('/api/react', json('POST', { id, value })),
   undo: () => write<{ undone: boolean; counts: Counts }>('/api/undo', { method: 'POST' }),
-  exercise: (body: { session?: string; tapped?: string[] }) => write<Exercise>('/api/exercise', json('POST', body)),
+  exercise: (body: { session?: string; tapped?: string[]; more?: boolean }) => write<Exercise>('/api/exercise', json('POST', body)),
   search: (text: string, photo: File | null, order: Order, ignore: string[]) => {
     const form = new FormData();
     if (text) form.append('text', text);

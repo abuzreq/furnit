@@ -22,6 +22,7 @@ from threadpoolctl import threadpool_limits
 from . import choose, find, search, settings as S, taste
 from .catalogue import Catalogue
 from .groups import liked_groups
+from .summary import summary
 from .store import Store
 
 log = logging.getLogger("furnit")
@@ -212,6 +213,17 @@ def undo(request: Request):
 class Exercise(BaseModel):
     session: Optional[str] = Field(None, max_length=40)
     tapped: Optional[List[str]] = Field(None, max_length=S.GRID_SIZE)
+    more: bool = False           # after the third screen: keep picking instead of stopping
+
+
+def next_screen(request, visitor, session, step, can_stop):
+    """Choose, remember and return one screen. Nothing shown in an earlier exercise comes back."""
+    st = state(request)
+    before = [cat.index[p] for p in store.ever_shown(visitor) if p in cat.index]
+    rows = choose.grid(cat, st.profile, st.gp, before, session, step)
+    store.set_grid(visitor, session, step, [cat.items[i]["id"] for i in rows])
+    return {"session": session, "step": step, "items": st.cards(rows), "can_stop": can_stop,
+            "can_continue": step < S.GRIDS_MAX, "done": False}
 
 
 @app.post("/api/exercise")
@@ -219,25 +231,26 @@ def exercise(request: Request, body: Optional[Exercise] = None):
     visitor = request.state.visitor
     if body is None or not body.session:
         session = secrets.token_hex(8)
+        if state(request).profile.rated:         # we know something already: carry on from there
+            return next_screen(request, visitor, session, 1, True)
         store.set_grid(visitor, session, 1, [cat.items[i]["id"] for i in cat.first_grid])
-        return {"session": session, "step": 1, "items": state(request).cards(cat.first_grid), "done": False}
+        return {"session": session, "step": 1, "items": state(request).cards(cat.first_grid), "can_stop": False,
+                "can_continue": True, "done": False}
 
     grids = store.grids(visitor, body.session)
     if not grids:
         raise HTTPException(400, "That exercise has ended. Please start again.")
     step, shown = grids[-1]
-    if step > S.GRIDS:
+    if not shown:
         return {"done": True, **counts(request)}
+    returning = bool(grids[0][1]) and grids[0][1] != [cat.items[i]["id"] for i in cat.first_grid]
     tapped = [p for p in dict.fromkeys(body.tapped or []) if p in shown]
     store.add_action(visitor, "grid", {"session": body.session, "step": step, "shown": shown, "tapped": tapped})
-    if step >= S.GRIDS:
+    can_stop = returning or step >= S.GRIDS
+    if step >= S.GRIDS_MAX or (can_stop and not body.more):
         store.set_grid(visitor, body.session, step + 1, [])
         return {"done": True, **counts(request)}
-    st = state(request)
-    before = [cat.index[p] for _, ids in grids for p in ids if p in cat.index]
-    rows = choose.grid(cat, st.profile, st.gp, before, body.session, step + 1)
-    store.set_grid(visitor, body.session, step + 1, [cat.items[i]["id"] for i in rows])
-    return {"session": body.session, "step": step + 1, "items": st.cards(rows), "done": False}
+    return next_screen(request, visitor, body.session, step + 1, returning or step + 1 >= S.GRIDS)
 
 
 @app.get("/api/liked")
@@ -247,7 +260,7 @@ def liked(request: Request):
     return {"groups": [{"id": g, "name": name, "items": st.cards(rows), "state": value}
                        for g, name, rows, value in groups],
             "others": st.cards(others), "disliked": st.cards(st.profile.disliked),
-            "can_undo": st.can_undo}
+            "summary": summary(cat, st.profile, st.gp) if st.profile.liked else None, "can_undo": st.can_undo}
 
 
 class Group(BaseModel):
