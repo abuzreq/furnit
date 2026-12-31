@@ -61,7 +61,6 @@ There is also a practical limit. A new visitor has no history, and will give per
 ## Open Questions
 
 * **What does a click in Explore teach?** People also click from curiosity, so it is weak evidence at best. *Technical Plan.*
-* **Which image and text model?** It must fit the host's memory and answer a search within the target. *Technical Plan, choice 2.*
 * **Which host?** Checkpoint 3. The live search model needs more memory than first planned.
 
 ## Critical User Journeys
@@ -132,6 +131,7 @@ There is also a practical limit. A new visitor has no history, and will give per
 | Source of truth | An ordered list of each visitor's actions. The taste profile is always computed from it, so undo and corrections are entries in the list, not edits to the past |
 | Saves | Kept in a separate table that the taste model never reads |
 | Exercise | Three grids of eight that adapt. Tap only, with no either-or questions |
+| Image and text model | Marqo Ecommerce B, for the catalogue, search and Explore |
 
 ### How the parts fit together
 
@@ -184,49 +184,68 @@ The split of five and three, the weights and the cap are starting values. They a
 * **EUBO is no longer used.** It chooses pairs, and there are no pairs. Thompson sampling, the other method the author proposed, takes over.
 * **Strength of liking is not captured.** Someone who loves one tapped piece and merely accepts another looks the same to the model.
 
+### The image and text model
+
+Decided by the author on 2026-12-30: **Marqo Ecommerce B**, a SigLIP model trained further on shopping data. (CLIP ViT-B/32, and a test between the two, were rejected by the author. They move to Alternatives Considered, with SigLIP 2 and MobileCLIP.)
+
+It turns photos and words into comparable lists of 768 numbers (embeddings). Taste learning, search, "looks similar" and Explore all use it.
+
+* **Before the demo runs:** every catalogue photo is embedded once, on the laptop.
+* **While it runs:** only visitors' photos and descriptions are embedded. Browsing, liking and Explore need no model calls, because the catalogue is already done.
+* **Cost:** about 1.2 GB of memory for the process, 0.32 s for a photo and 0.13 s for a description. Measured on the author's laptop, processor only, 2 threads, on an untrained model of the same size. The chosen host must be measured again.
+* **Download approved by the author:** `marqo-ecommerce-embeddings-B` from Hugging Face, 813 MB, Apache 2.0, with its small settings and tokenizer files. It is fetched only after this design is approved. It is loaded through OpenCLIP, which is already installed. The Transformers route is avoided because it runs code from the model's repository.
+
+**Known risks**
+
+* It was trained to match products to titles, so it may group pieces by what they *are* more than how they *look*. Subtracting each furniture type's average, already part of the plan, reduces this but may not remove it.
+* Its quality figures come from its makers, and its training data may include Amazon products like ours.
+* There is no contest between models, but **one check stays.** After the catalogue is embedded, the data milestone tests whether a piece's nearest neighbours of a *different* furniture type share its seller style label more often than chance. It uses half of the labelled pieces, and the other half is kept for the evaluation. If the model does not beat chance, the build stops and the author decides what to do. CLIP ViT-B/32 is already on the laptop as a fallback.
+
+### How Explore works
+
+One piece sits in the middle. Around it are up to three smaller pieces in each of four directions (two on a phone). Every direction leaves out the middle piece, pieces already on screen, and disliked pieces.
+
+| Direction | Where its pieces come from |
+|---|---|
+| Looks similar | The closest pieces by appearance, without near-copies |
+| More from this brand | The same brand, closest in appearance first. Different spellings of one brand are merged |
+| Based on your likes | The pieces the taste model rates highest. Hidden until there is at least one like |
+| Not seen yet | Pieces this visitor has not been shown, chosen from looks unlike the middle piece |
+
+Picking a piece moves it to the middle. Back returns to the previous piece and shows the same surrounding pieces as before. The thumbs and the save icon work as they do everywhere else.
+
 ### Open choices, in the order they will be decided
 
-1. ~~Exercise format~~: decided, above.
-2. **Image and text model** (below).
-3. What a click in Explore teaches.
+1. ~~Exercise format~~: decided.
+2. ~~Image and text model~~: decided.
+3. **What a click in Explore teaches** (below).
 4. How surprises are mixed into the Shop.
 5. How Liked groups pieces, and what "more like this" does.
 6. Host.
 
-### Choice 2: the image and text model
+### Choice 3: what a click in Explore teaches
 
-One model must turn photos and words into comparable lists of numbers (embeddings). Taste learning, search, "looks similar" and Explore all depend on it. It also runs live on the server, because photos and descriptions arrive while people shop.
+The question is what the taste model learns when a visitor picks one of the smaller pieces. The thumbs always teach it, in every option. Opening a piece from the Shop teaches nothing, in every option.
 
-Measured on the author's laptop on 2026-12-30, processor only, limited to 2 threads, using untrained copies. This shows speed and memory. **It says nothing about quality.** A rented server may be slower.
+**Option A. Nothing**
 
-| Model | Licence | One photo | One description | Memory for the whole process | Download |
-|---|---|---|---|---|---|
-| CLIP ViT-B/32 (LAION) | MIT | 0.12 s | 0.07 s | 1.0 GB | None: already on the laptop, and loads offline |
-| Marqo Ecommerce B | Apache 2.0 | 0.32 s | 0.13 s | 1.2 GB | 0.8 GB |
-| SigLIP 2 B/16 | Apache 2.0 | 0.31 s | 0.13 s | 1.9 GB | 1.5 GB |
-| MobileCLIP S2 | Apple's own model licence | 0.20 s | 0.07 s | 0.8 GB | 0.4 GB |
+* **How it works:** picking a piece only moves it to the middle. Taste changes only through the thumbs and the exercise.
+* **For:** simple to explain and test. Everything Furnit has learned is something the visitor did on purpose, and the likes among it are visible on Liked. Curious wandering is safe.
+* **Against:** Explore may be where visitors spend the most time, and that effort is wasted. A visitor who never uses the thumbs teaches nothing.
+* **Fails when:** visitors expect Explore to adapt as they wander, and it does not.
 
-The Marqo row was measured on ViT-B-16-SigLIP, which has the same number of parameters. All of them meet the 2 s search target on this laptop. SigLIP 2 is set aside for its memory, and MobileCLIP for its licence. Either can be brought back.
+**Option B. A faint yes**
 
-**Option A. CLIP ViT-B/32**
+* **How it works:** each picked piece counts as a small fraction of a like, with a cap per visit.
+* **For:** learns from visitors who rarely use the thumbs. Uses the same yes-or-no evidence as the rest.
+* **Against:** people also open pieces because they look odd. A long wander in the wrong direction shifts their taste, and nothing on screen says why.
+* **Fails when:** curiosity and liking point in different directions, which "Not seen yet" invites.
 
-* **How it works:** a general model trained on web images and captions, used as it is.
-* **For:** the smallest and fastest of the usable models, and no download. Widely used, so easy to explain.
-* **Against:** it reads photos in coarse patches, so fine detail such as cane or carving may be lost. It was not trained for products.
-* **Fails when:** two pieces differ only in fine detail, or a description is very specific.
+**Option C. A faint preference**
 
-**Option B. Marqo Ecommerce B**
-
-* **How it works:** a SigLIP model trained further on shopping data.
-* **For:** its makers report that it finds the right Amazon product from a description more often than the SigLIP model of the same size: 80% against 65% within the first ten results.
-* **Against:** those figures come from the makers. Its training data may include Amazon products like ours. It was trained to match products to their titles, which may favour what a piece *is* over how it *looks*, and taste depends on looks. Nearly three times slower on photos than option A.
-* **Fails when:** it groups pieces by type and brand wording, not by style.
-
-**Option C. Test both, then keep one**
-
-* **How it works:** prepare the catalogue with both models during the data milestone. Score each on whether a piece's nearest neighbours *of a different furniture type* share its seller style label, using half of the labelled pieces. The other half is kept for the final evaluation. If the scores are within an agreed margin, keep the smaller model.
-* **For:** replaces a guess with evidence, and also answers the untested question of whether embeddings see style at all. Gives the video a real result.
-* **Against:** needs the 0.8 GB download and extra build time. Seller labels are few and noisy, so the result may be too close to call.
-* **Fails when:** neither model beats chance, which would leave the choice open and weaken the whole approach.
+* **How it works:** the picked piece is recorded as slightly preferred over the other pieces shown in the same direction. It says nothing about liking any of them.
+* **For:** gives the pairwise model the direct comparisons it lost when pairs left the exercise, without asking a question.
+* **Against:** pieces nearer the middle are drawn larger, so they may be picked more often for that reason alone. Positions would have to be shuffled, and even then the signal is weak. The most work to build and to explain.
+* **Fails when:** the visitor picks a piece to see where it leads, not because they prefer it.
 
 **Status:** awaiting the author's decision.
