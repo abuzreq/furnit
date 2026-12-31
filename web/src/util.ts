@@ -31,9 +31,9 @@ export function useMedia(query: string) {
   return match;
 }
 
-const PHOTO_LIMIT = 10 * 1024 * 1024;
+const PHOTO_LIMIT = 8 * 1024 * 1024; // the same limit as the server
 export function photoProblem(file: File): string | null {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return 'That file is not a photo we can read. Use a JPEG, PNG or WebP.';
-  if (file.size > PHOTO_LIMIT) return 'That photo is larger than 10 MB. Try a smaller one.';
+  if (file.size > PHOTO_LIMIT) return 'That photo is larger than 8 MB. Try a smaller one.';
   return null;
 }

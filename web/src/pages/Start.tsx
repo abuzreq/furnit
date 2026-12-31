@@ -75,7 +75,7 @@ export default function Start() {
           </div>
         )}
       </div>
-      {error && <Failed message={error.message} retry={() => send(last.current)} />}
+      {error && <Failed message={error.message} retry={() => send(error.status === 400 ? {} : last.current)} />}
       <div className={busy ? 'picks busy' : 'picks'} aria-busy={busy}>
         {screen
           ? screen.items.map((c) => {

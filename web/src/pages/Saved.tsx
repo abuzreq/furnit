@@ -76,7 +76,7 @@ export default function Saved() {
                 </div>
                 <div className="card-text">
                   <div className="strong">{p.name}</div>
-                  <div className="muted">{p.brand}</div>
+                  <div className="muted">{p.brand ?? '\u00a0'}</div>
                 </div>
                 <label className="check">
                   <input type="checkbox" checked={chosen.includes(p.id)} onChange={() => toggle(p.id)} />

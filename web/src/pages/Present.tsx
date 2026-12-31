@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Detail } from '../api/types';
@@ -36,6 +36,21 @@ export default function Present() {
   const title = edited ?? (data?.length ? defaultTitle(data) : '');
   useTitle(title);
 
+  // The title box is as tall as its words.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = box.current;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    document.fonts.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [title]);
+
   return (
     <div className="app">
       <main className="page present">
@@ -43,6 +58,7 @@ export default function Present() {
           {data && data.length > 0 ? (
             <h1>
               <textarea
+                ref={box}
                 rows={1}
                 aria-label="Title"
                 value={title}

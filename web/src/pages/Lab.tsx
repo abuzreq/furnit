@@ -78,7 +78,8 @@ export default function Lab() {
           </form>
         )}
         {problem && <p role="alert">{problem}</p>}
-        {data && (
+        {data && data.answers === 0 && <p>No answers yet. Like a few pieces in the shop, then come back.</p>}
+        {data && data.answers > 0 && (
           <>
             <Row title="Pairwise Gaussian process" note="Can hold separate tastes" cards={data.gp} other={data.average} />
             <Row title="Averaged taste vector" note="One direction for everything" cards={data.average} other={data.gp} />

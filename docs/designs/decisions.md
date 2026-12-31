@@ -55,3 +55,29 @@ On 2026-12-30 the author asked for all remaining decisions to be made end to end
 ## Details decided while building
 
 Added by whoever builds each part: what, alternatives, why.
+
+**Data pipeline**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Style words ("Modern", "Mid-Century", "Rustic") are removed from piece names | Keep listing names as they are | Names are shown and served, and the contract bans style names there |
+| Headboards count as `beds`; kitchen carts as `other`; swatches, covers, loose cushions, mattresses and box springs are dropped | Drop headboards; keep everything typed as furniture | A headboard is chosen like furniture; the others are not pieces |
+| Listings are joined when they share an item id or a main photo; only those with an English name are kept (4,603 pieces) | One row per listing; translate other names | No repeats and no invented text |
+| Widest horizontal side is `width_cm` (beds: the shorter one); values outside plausible limits are null | Trust the listing's own width | ABO's length, width and height are inconsistent about which side is which |
+| `variant_group` joins same brand and type with the same name apart from colour words, or photos with cosine above 0.975 | Names only; no grouping | Colour copies often have different names |
+| First grid is picked by rule, then checked by eye (`data/first_grid_picked.json` overrides) | Hand-pick all eight | Repeatable, and weak photos can still be swapped |
+
+**Shop front end**
+
+| What | Alternatives | Why |
+|---|---|---|
+| Shop pages are fetched only when the end of the list is near; none is held in reserve. A page still on its way when a like arrives is dropped and asked for again | Fetch one page ahead | The next rows always reflect the latest like, and unshown pieces are not recorded as shown, which would skew the surprise like rate |
+| Changes are sent to the server one at a time, and reads wait for them. Every first request waits for `/api/meta` | Send everything at once | A new page cannot overtake a like, and two first requests cannot create two visitor cookies |
+| Back restores the Shop list, its scroll position and each Explore view; a fresh visit asks for a new feed | Always reload | Pieces already seen stay where they were |
+| Explore with fewer than four directions rearranges them into a balanced layout (left and right, or a triangle) | Keep fixed corners and leave a gap | A new visitor has no "Based on your likes", so a gap would be the usual case |
+| Explore shows two pieces per direction and no header below 760 px, and shrinks the drawing between 760 and 1160 px | Scroll sideways | The approved phone screen; touch targets stay at least 44 px |
+| Photo searches accept JPEG, PNG and WebP up to 8 MB, checked in the browser first | Let the server refuse | A plain message without waiting for an upload; same limit as the server |
+| The client page title starts as "Three chairs to consider" (or "pieces" for a mix) and the edit is kept for the browser tab | Save it on the server | No client projects in the demo |
+| The lab page has no "Use the averaged vector in the shop" button | Keep the button | The API has no way to switch models |
+| "Width" filter offers fixed steps (up to 60, 90, 120, 160, 200, 250 cm) | A slider | One tap, and it matches the other filters |
+| The mock of the API loads only in development with `VITE_MOCK=1` or `npm run dev:mock` | Ship it behind a flag | It stays out of production builds |
