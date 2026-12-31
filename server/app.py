@@ -74,7 +74,7 @@ async def _visitor(request: Request, call_next):
     path = request.url.path
     if fresh and not path.startswith(("/img/", "/assets/")):
         response.set_cookie("fid", fid, max_age=60 * 60 * 24 * 365, httponly=True, samesite="lax", path="/",
-                            secure=request.headers.get("x-forwarded-proto") == "https")
+                            secure=S.HTTPS or request.headers.get("x-forwarded-proto") == "https")
     if path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"

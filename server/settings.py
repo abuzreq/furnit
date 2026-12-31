@@ -30,6 +30,7 @@ def _dotenv(name):
 
 
 LAB_KEY = _dotenv("LAB_KEY")
+HTTPS = os.environ.get("FURNIT_HTTPS") == "1"       # set on hosts that serve https without telling the server
 
 # Kernel and fit (frozen during use)
 LINEAR_WEIGHT = 0.1

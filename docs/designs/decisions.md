@@ -153,11 +153,11 @@ Added by whoever builds each part: what, alternatives, why.
 | Models are fetched when the container is built, at fixed versions | Fetch at start | Faster start; no change behind our back |
 | Likes on the hosted copy are cleared when it restarts | A database service | Enough for a demo, and nothing personal is kept |
 
-**Free hosting, checked 2026-12-30 (not yet online)**
+**Free hosting, online since 2026-12-30 at https://abuzreq--furnit.modal.run**
 
 | What | Alternatives | Why |
 |---|---|---|
-| Recommended: Modal, one small copy always on | See below | Private code, $30 of free compute a month, a spending cap, about $20 a month needed |
+| Ahmed: Modal, one small copy always on | See below | Private code, $30 of free compute a month, a spending cap, about $20 a month needed |
 | Not chosen | Northflank free plan | $20 of free resources; 2 GB with a full processor costs $24 |
 | Not chosen | Google Cloud Run | Free allowance is enough only if it sleeps, so visitors wait; more setup |
 | Not chosen | Oracle free server | Enough memory, but a whole server to look after, and idle ones may be taken back |

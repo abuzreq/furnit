@@ -41,4 +41,4 @@ Furniture data and photos: Amazon Berkeley Objects, CC BY 4.0.
 
 ## Hosting
 
-`python deploy/package.py` collects what the running shop needs into `deploy/out` (about 230 MB), ready to build as a container. The server uses about 1.6 GB of memory once the search models are loaded, 2 GB at its peak. `deploy/modal_app.py` hosts it on Modal; `deploy/Dockerfile` works for any container host. The shop answers after about 10 seconds; search needs about 45 seconds after a cold start.
+`python deploy/package.py` collects what the running shop needs into `deploy/out` (about 230 MB), ready to build as a container. The server uses about 1.6 GB of memory once the search models are loaded, 2 GB at its peak. `deploy/modal_app.py` hosts it on Modal, now at https://abuzreq--furnit.modal.run. To update it: build the front end, run `package.py`, then `.venv/Scripts/modal deploy deploy/modal_app.py`. To take it offline: `.venv/Scripts/modal app stop furnit`. To test it: `python -m evaluation.live_check <address>`. `deploy/Dockerfile` works for any container host. The shop answers after about 10 seconds; search needs about 45 seconds after a cold start.
