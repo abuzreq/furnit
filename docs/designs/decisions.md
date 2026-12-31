@@ -91,3 +91,12 @@ Added by whoever builds each part: what, alternatives, why.
 | Server: the tokenizer is read from the Marqo model's own cached files | Also fetch `timm/ViT-B-16-SigLIP`, which the config names | No second download |
 | Server: search answers 503 with a message while the model is still loading (up to 60 s wait first) | Hold the request; 400 | It is not the visitor's mistake |
 | Server: a synthetic catalogue (`server/devdata.py`, `data/dev/`) has its own database | Share `data/furnit.db` | Made-up ids never reach the real one |
+
+**After joining the parts**
+
+| What | Alternatives | Why |
+|---|---|---|
+| 543 pieces removed, leaving 4,060: room scenes, charts, placeholders, wall shelves, bath accessories, loose cushions (`pipeline/filter_photos.py`) | Keep everything; crop the furniture out of room scenes | A room scene teaches the room, not the piece. A few good pieces were lost too. The full list is in `data/cache/filtered.json` |
+| Surprises are typical pieces of looks with no likes, from the half of the shop farthest from every like, most plausible first (replaces "farthest plausible piece") | Farthest piece; random piece | The farthest pieces were oddities: a glass shower shelf and a photo of a product bundle |
+| Near-copies of liked or disliked pieces are left out of recommendations: same design, or same type with photo similarity above 0.93 | Show them | The first page after a like was filled with the same sofa in other sizes |
+| The server sets the file type of scripts itself | Rely on Windows | Windows called them plain text, so the shop was a blank page |

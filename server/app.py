@@ -1,6 +1,7 @@
 """The Furnit API. Responses hold piece details and photos only: no scores, embeddings or slots."""
 import hmac
 import logging
+import mimetypes
 import re
 import secrets
 import threading
@@ -24,6 +25,9 @@ from .groups import liked_groups
 from .store import Store
 
 log = logging.getLogger("furnit")
+# Windows can map .js to text/plain in its registry, and browsers then refuse to run it.
+for _type, _ext in (("text/javascript", ".js"), ("text/css", ".css"), ("font/woff2", ".woff2"), ("image/svg+xml", ".svg")):
+    mimetypes.add_type(_type, _ext)
 # The matrices here are small: extra BLAS threads only add contention (measured about 4x slower).
 threadpool_limits(1, user_api="blas")
 cat = Catalogue()

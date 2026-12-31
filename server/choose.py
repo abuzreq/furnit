@@ -80,12 +80,54 @@ def farthest(cat, candidates, away_from, count, picker):
     return chosen
 
 
+def near_copies(cat, rows):
+    """Mask of pieces that are almost the same as one of `rows`: same design, or same type and a near-identical photo."""
+    out = np.zeros(cat.n, bool)
+    if rows:
+        variants = {cat.variant[i] for i in rows}
+        out |= np.array([v in variants for v in cat.variant])
+        close = cat.emb @ cat.emb[rows].T > S.NEAR_LIKED
+        out |= (close & (cat.type[:, None] == cat.type[rows])).any(1)
+    return out
+
+
+def pick_surprises(cat, gp, pool, liked, count, picker):
+    """Typical pieces of looks far from every like; among those, the most plausible ones.
+
+    Going for the farthest piece instead finds oddities rather than discoveries.
+    """
+    looks = {cat.look[i] for i in liked}
+    fresh = np.intersect1d(pool, cat.central)
+    fresh = fresh[[cat.look[i] not in looks for i in fresh]] if len(fresh) else fresh
+    if len(fresh) < 4 * count:
+        fresh = pool
+    if not len(fresh):
+        return []
+    nearest = (cat.feat[fresh] @ cat.feat[liked].T).max(1)
+    far = fresh[nearest <= np.quantile(nearest, S.SURPRISE_FAR)]
+    chosen = []
+    upper = gp.upper
+    for strict in (True, False):
+        for i in far[np.argsort(-upper[far], kind="stable")]:
+            if len(chosen) >= count:
+                return chosen
+            # two surprises on a page never share a look
+            if strict and cat.look[i] in {cat.look[j] for j in chosen}:
+                continue
+            if picker.add(i, strict):
+                chosen.append(int(i))
+    return chosen
+
+
 def feed_page(cat, profile, gp, mask, shown, all_types, feed, page):
     """Returns ([(row, slot)], has_more). `shown` are rows already used in this feed."""
     mask = mask.copy()
     mask[list(shown)] = False
     mask[list(profile.reactions)] = False
-    pool = np.flatnonzero(mask)
+    everything = np.flatnonzero(mask)
+    pool = np.flatnonzero(mask & ~near_copies(cat, profile.liked + profile.disliked))
+    if not len(pool):
+        pool = everything
     if not len(pool):
         return [], False
     rng = rng_for(feed, page)
@@ -97,16 +139,13 @@ def feed_page(cat, profile, gp, mask, shown, all_types, feed, page):
         ordered = pool[np.argsort(-gp.mean[pool], kind="stable")]
         picker.fill(ordered, S.PAGE_SIZE - S.SURPRISES)
         best = list(picker.rows)
-        upper = gp.upper
-        rest = np.setdiff1d(pool, best)
-        plausible = rest[upper[rest] >= np.median(upper[pool])]
         liked = profile.liked or [i for rows, v in profile.groups if v == 1 for i in rows]
-        surprises = farthest(cat, plausible if len(plausible) else rest, liked, S.SURPRISES, picker)
+        surprises = pick_surprises(cat, gp, np.setdiff1d(pool, best), liked, S.SURPRISES, picker)
         picker.fill(ordered, S.PAGE_SIZE)
         out = [(i, "best") for i in picker.rows if i not in surprises]
         for i in surprises:
             out.insert(int(rng.integers(2, len(out) + 1)) if len(out) > 2 else len(out), (i, "surprise"))
-    return out, len(pool) > len(out)
+    return out, len(everything) > len(out)
 
 
 def grid(cat, profile, gp, shown, session, step):
@@ -169,8 +208,7 @@ def explore(cat, profile, gp, centre, per, seen, shown_before, visitor):
         add("brand", f"More from {brand}",
             nearest(cat, centre, np.flatnonzero(base & (cat.brand == brand)), per, used))
     if profile.has_likes:
-        mask = base.copy()
-        mask[profile.liked] = False
+        mask = base & ~near_copies(cat, profile.liked)
         pool = np.flatnonzero(mask)
         picker = Picker(cat, taken=[centre, *used])
         picker.fill(pool[np.argsort(-gp.mean[pool], kind="stable")], per)

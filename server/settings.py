@@ -54,6 +54,8 @@ PAGE_SIZE = 12
 SURPRISES = 2
 MAX_PER_TYPE = 4               # in "All"
 MAX_PER_LOOK = 3
+NEAR_LIKED = 0.93              # leave out same-type pieces whose photo is this close to a liked one
+SURPRISE_FAR = 0.5             # surprises come from this share of the shop, farthest from every like
 
 # Exercise
 GRID_SIZE = 8
